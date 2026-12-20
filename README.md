@@ -3,6 +3,7 @@
 **Bachelor thesis project, Business Informatics, German International University (GIU), 2026**
 
 Author: Adam El-Sherbiny · Supervisor: Dr. Nadeen Omar
+
 **▶ [Open the dashboard online](https://adamsherbiny.github.io/giu-bus-allocation/src/dashboard.html)** (no installation needed)
 
 
