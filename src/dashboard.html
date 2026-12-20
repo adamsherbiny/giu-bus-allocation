@@ -3,163 +3,338 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GIU Shuttle Data Collection and Decision Support (Prototype v2)</title>
+<title>GIU Shuttle Bus Planning Dashboard</title>
 <style>
-  :root { --blue:#00509e; --dark:#003366; --green:#1e7e34; --bg:#f4f7f6; --line:#d9dee3; --muted:#5f6b76; --warn:#8a5a00; --warnbg:#fff4d6; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial, Helvetica, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: #1d2329; }
-  .container { max-width: 980px; margin: auto; background: #fff; padding: 26px 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-  h1 { color: var(--dark); text-align: center; margin: 0 0 4px; font-size: 26px; }
-  .sub { text-align: center; color: var(--muted); margin: 0 0 18px; }
-  .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--blue); margin-bottom: 18px; }
-  .tab { background: #e8eef5; color: var(--dark); border: none; padding: 10px 16px; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 15px; }
-  .tab.active { background: var(--blue); color: #fff; }
-  .panel { display: none; } .panel.active { display: block; }
-  h2 { color: var(--blue); font-size: 18px; margin: 18px 0 10px; }
-  .row { display: flex; gap: 14px; flex-wrap: wrap; }
-  .field { flex: 1 1 180px; margin-bottom: 12px; }
-  label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
-  .hint { font-weight: normal; color: var(--muted); font-size: 12px; }
-  input, select { width: 100%; padding: 9px; border: 1px solid #c4ccd4; border-radius: 4px; font-size: 14px; }
-  button.primary { background: var(--blue); color: #fff; border: none; padding: 11px 18px; border-radius: 4px; cursor: pointer; font-size: 15px; width: 100%; }
-  button.export { background: var(--green); color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; }
-  button.del { background: none; border: 1px solid #c4ccd4; border-radius: 4px; cursor: pointer; padding: 3px 8px; }
-  .msg { margin: 10px 0; padding: 9px 12px; border-radius: 4px; display: none; }
-  .msg.ok { background: #d4edda; color: #155724; } .msg.warn { background: var(--warnbg); color: var(--warn); }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-  th, td { border: 1px solid var(--line); padding: 7px; text-align: left; }
-  th { background: var(--blue); color: #fff; }
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; }
-  .stat { background: #eef3f8; border-radius: 6px; padding: 8px 12px; font-size: 13px; }
-  .stat b { font-size: 18px; color: var(--dark); display: block; }
-  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-  .note { font-size: 12px; color: var(--muted); }
-  .bad { color: #b02a2a; font-weight: bold; } .good { color: var(--green); font-weight: bold; }
+  :root {
+    --navy:#0b2e59; --blue:#1f5fbf; --blue-soft:#e8f0fb; --series:#257de0; --track:#e6ebf1;
+    --green:#1e7e34; --green-soft:#e3f3e7; --red:#b3261e; --red-soft:#fbe7e5;
+    --amber:#7a5200; --amber-soft:#fff3d6; --bg:#f3f6fa; --card:#ffffff; --line:#dfe5ec;
+    --text:#1d2329; --muted:#5f6b76;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI", Arial, Helvetica, sans-serif; font-size:14px; }
+  header { background:var(--navy); color:#fff; }
+  .head-in { max-width:1120px; margin:auto; padding:18px 24px 0; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .brand svg { flex:none; }
+  .brand h1 { margin:0; font-size:22px; font-weight:600; }
+  .brand p { margin:3px 0 0; color:#c9d6e8; font-size:13px; }
+  .badge { margin-left:auto; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); padding:4px 10px; border-radius:999px; font-size:12px; color:#dfe8f5; white-space:nowrap; }
+  nav.tabs { display:flex; gap:4px; margin-top:16px; }
+  .tab { background:transparent; color:#c9d6e8; border:none; padding:11px 18px; font-size:15px; cursor:pointer; border-radius:8px 8px 0 0; font-family:inherit; }
+  .tab:hover { color:#fff; background:rgba(255,255,255,.08); }
+  .tab.active { background:var(--bg); color:var(--navy); font-weight:600; }
+  main { max-width:1120px; margin:auto; padding:22px 24px 40px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .grid { display:grid; grid-template-columns: 1.15fr .85fr; gap:18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(16,38,70,.05); margin-bottom:18px; }
+  .card h2 { margin:0 0 4px; font-size:17px; color:var(--navy); }
+  .card .lead { margin:0 0 14px; color:var(--muted); font-size:13px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .field { flex:1 1 170px; margin-bottom:12px; }
+  label { display:block; font-weight:600; margin-bottom:5px; font-size:13px; }
+  .hint { font-weight:normal; color:var(--muted); font-size:12px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid #c4ccd6; border-radius:8px; font-size:14px; font-family:inherit; background:#fff; }
+  input:focus, select:focus { outline:2px solid #bcd3f3; border-color:var(--blue); }
+  .btn { border:none; border-radius:8px; padding:11px 16px; font-size:14px; cursor:pointer; font-family:inherit; }
+  .btn.primary { background:var(--blue); color:#fff; width:100%; font-weight:600; }
+  .btn.primary:hover { background:#174d9c; }
+  .btn.export { background:var(--green); color:#fff; }
+  .btn.light { background:var(--blue-soft); color:var(--navy); }
+  .btn.del { background:none; border:1px solid #c4ccd6; padding:3px 9px; font-size:12px; border-radius:6px; }
+  .msg { margin:10px 0 0; padding:9px 12px; border-radius:8px; display:none; font-size:13px; }
+  .msg.ok { background:var(--green-soft); color:#155724; } .msg.warn { background:var(--amber-soft); color:var(--amber); }
+  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .kpi { background:var(--bg); border-radius:10px; padding:10px 12px; }
+  .kpi b { display:block; font-size:22px; color:var(--navy); line-height:1.2; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  .kpi.alert b { color:var(--red); }
+  .note { font-size:12px; color:var(--muted); }
+  .missing { margin-top:10px; font-size:12px; color:var(--amber); background:var(--amber-soft); border-radius:8px; padding:8px 10px; display:none; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; border-bottom:2px solid var(--line); padding:8px 8px; }
+  td { border-bottom:1px solid var(--line); padding:8px 8px; }
+  tr:hover td { background:#f8fafc; }
+  .table-wrap { overflow-x:auto; }
+  .empty { color:var(--muted); font-style:italic; padding:14px 8px; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.yes { background:var(--green-soft); color:var(--green); } .pill.no { background:var(--red-soft); color:var(--red); }
+  .bar-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  .bar-actions .spacer { flex:1; }
+  /* charts */
+  .chart-title { font-weight:600; font-size:13px; margin:16px 0 6px; }
+  .hbar { display:grid; grid-template-columns: 132px 1fr 34px; align-items:center; gap:8px; margin:5px 0; font-size:12px; }
+  .hbar .track { position:relative; height:12px; background:var(--track); border-radius:4px; }
+  .hbar .fill { position:absolute; left:0; top:0; bottom:0; background:var(--series); border-radius:0 4px 4px 0; }
+  .hbar .ref { position:absolute; top:-3px; bottom:-3px; border-left:2px dashed var(--muted); }
+  .hbar .val { text-align:right; font-weight:600; }
+  /* recommendations */
+  .source { display:flex; gap:12px; align-items:center; flex-wrap:wrap; background:var(--blue-soft); border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:13px; color:var(--navy); }
+  .source .spacer { flex:1; }
+  .file-btn { position:relative; overflow:hidden; display:inline-block; background:#fff !important; border:1px solid #b9cbe6 !important; color:var(--navy); font-weight:600; white-space:nowrap; }
+  .file-btn input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .hero { display:grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap:12px; margin-bottom:18px; }
+  @media (max-width: 860px) { .hero { grid-template-columns:1fr 1fr; } }
+  .hero .main { background:var(--navy); color:#fff; border-radius:12px; padding:16px 18px; }
+  .hero .main .big { font-size:40px; font-weight:700; line-height:1; }
+  .hero .main .lbl { font-size:14px; margin-top:6px; color:#dfe8f5; }
+  .hero .main .sub { font-size:12px; margin-top:10px; color:#b9c8dd; }
+  .hero .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .hero .box .t { font-size:12px; color:var(--muted); }
+  .hero .box .v { font-size:22px; font-weight:700; margin-top:4px; color:var(--navy); }
+  .hero .box .s { font-size:12px; margin-top:4px; color:var(--muted); }
+  .hero .box.good .v { color:var(--green); } .hero .box.bad .v { color:var(--red); }
+  .route { display:grid; grid-template-columns: 1.3fr 1.2fr 1.5fr; gap:14px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+  .route:last-child { border-bottom:none; }
+  @media (max-width: 760px) { .route { grid-template-columns:1fr; } }
+  .route .name { font-weight:600; }
+  .route .dests { font-size:12px; color:var(--muted); }
+  .buses { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .buses .n { font-weight:700; color:var(--navy); margin-left:4px; }
+  .seats .track { height:12px; background:var(--track); border-radius:4px; position:relative; }
+  .seats .fill { position:absolute; left:0; top:0; bottom:0; background:var(--series); border-radius:0 4px 4px 0; }
+  .seats .cap { font-size:12px; color:var(--muted); margin-top:4px; }
+  details { margin-top:6px; }
+  summary { cursor:pointer; color:var(--blue); font-weight:600; font-size:13px; }
+  details p { font-size:13px; line-height:1.55; margin:8px 0; }
+  footer { max-width:1120px; margin:auto; padding:0 24px 28px; color:var(--muted); font-size:12px; }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>GIU Campus Mobility Data Entry</h1>
-  <p class="sub">Record passenger counts and bus trip times, and view the allocation model's recommendations.</p>
-
-  <div class="tabs">
-    <button class="tab active" data-tab="counts">1. Passenger counts</button>
-    <button class="tab" data-tab="trips">2. Bus trip log</button>
-    <button class="tab" data-tab="reco">3. Recommendations</button>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+        <rect x="0" y="0" width="44" height="44" rx="10" fill="#ffffff" opacity=".12"/>
+        <rect x="9" y="9" width="26" height="22" rx="4" fill="#ffffff"/>
+        <rect x="12" y="12" width="9" height="7" rx="1.5" fill="#0b2e59"/>
+        <rect x="23" y="12" width="9" height="7" rx="1.5" fill="#0b2e59"/>
+        <rect x="12" y="24" width="20" height="2" rx="1" fill="#0b2e59" opacity=".35"/>
+        <circle cx="15" cy="33" r="3" fill="#ffffff"/><circle cx="29" cy="33" r="3" fill="#ffffff"/>
+      </svg>
+      <div>
+        <h1>GIU Shuttle Bus Planning Dashboard</h1>
+        <p>Record passengers and bus trips, and see how many buses each morning round needs.</p>
+      </div>
+      <span class="badge">Prototype · Bachelor thesis 2026</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="counts">1. Passenger counts</button>
+      <button class="tab" data-tab="trips">2. Bus trip log</button>
+      <button class="tab" data-tab="reco">3. Recommendations</button>
+    </nav>
   </div>
+</header>
 
+<main>
   <!-- ===================== 1. PASSENGER COUNTS ===================== -->
   <section class="panel active" id="panel-counts">
-    <form id="countForm">
-      <div class="row">
-        <div class="field"><label>Date</label><input type="date" id="c_date" required>
-          <span class="hint" id="c_daytype"></span></div>
-        <div class="field"><label>Departure round</label>
-          <select id="c_round"><option value="R1">R1 - 06:50</option><option value="R2">R2 - 08:50</option></select></div>
-        <div class="field"><label>Destination</label>
-          <select id="c_dest">
-            <option>Fifth Settlement</option><option>North 90</option><option>Rehab Gate 1</option>
-            <option>Rehab Gate 20</option><option>Third Settlement</option><option>First Settlement</option>
-          </select></div>
+    <div class="grid">
+      <div class="card">
+        <h2>Record passengers</h2>
+        <p class="lead">One entry per destination and round. Destinations with no passengers are recorded as 0.</p>
+        <form id="countForm">
+          <div class="row">
+            <div class="field"><label>Date</label><input type="date" id="c_date" required>
+              <span class="hint" id="c_daytype"></span></div>
+            <div class="field"><label>Departure round</label>
+              <select id="c_round"><option value="R1">R1 - 06:50</option><option value="R2">R2 - 08:50</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Destination</label>
+              <select id="c_dest">
+                <option>Fifth Settlement</option><option>North 90</option><option>Rehab Gate 1</option>
+                <option>Rehab Gate 20</option><option>Third Settlement</option><option>First Settlement</option>
+              </select></div>
+            <div class="field"><label>Passengers boarded <span class="hint">(all buses to this destination)</span></label>
+              <input type="number" id="c_pax" min="0" step="1" required></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Reservations <span class="hint">(optional)</span></label>
+              <input type="number" id="c_res" min="0" step="1"></div>
+            <div class="field"><label>Searches / requests <span class="hint">(optional)</span></label>
+              <input type="number" id="c_search" min="0" step="1"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Recorded by</label><input type="text" id="c_by" placeholder="Name or initials" required></div>
+            <div class="field"><label>Notes <span class="hint">(optional)</span></label><input type="text" id="c_notes" placeholder="e.g. exam day, bus delayed"></div>
+          </div>
+          <button class="btn primary" type="submit">Save passenger count</button>
+        </form>
+        <div class="msg" id="c_msg"></div>
       </div>
-      <div class="row">
-        <div class="field"><label>Passengers boarded <span class="hint">(all buses to this destination)</span></label>
-          <input type="number" id="c_pax" min="0" step="1" required></div>
-        <div class="field"><label>Reservations <span class="hint">(optional)</span></label>
-          <input type="number" id="c_res" min="0" step="1"></div>
-        <div class="field"><label>Searches / requests <span class="hint">(optional)</span></label>
-          <input type="number" id="c_search" min="0" step="1"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Recorded by</label><input type="text" id="c_by" placeholder="Name or initials" required></div>
-        <div class="field"><label>Notes <span class="hint">(optional)</span></label><input type="text" id="c_notes" placeholder="e.g. exam day, bus delayed"></div>
-      </div>
-      <button class="primary" type="submit">Save passenger count</button>
-    </form>
-    <div class="msg" id="c_msg"></div>
 
-    <h2>Data quality</h2>
-    <div class="stats" id="c_stats"></div>
-    <div class="note" id="c_missing"></div>
+      <div class="card">
+        <h2>Data quality</h2>
+        <p class="lead">Checks that every round has all six destinations.</p>
+        <div class="kpis" id="c_stats"></div>
+        <div class="missing" id="c_missing"></div>
+        <div class="chart-title" id="c_chart_title">Latest recorded round</div>
+        <div id="c_chart"><div class="note">No records yet.</div></div>
+        <div class="note" id="c_chart_note" style="margin-top:6px"></div>
+      </div>
+    </div>
 
-    <h2>Recorded counts</h2>
-    <table><thead><tr><th>Date</th><th>Day type</th><th>Round</th><th>Destination</th><th>Passengers</th>
-      <th>Reservations</th><th>Searches</th><th>By</th><th>Notes</th><th></th></tr></thead>
-      <tbody id="c_table"></tbody></table>
-    <div class="bar">
-      <button class="export" id="c_export">Export passenger counts (collected_counts.csv)</button>
-      <span class="note">Save the file into the project's <b>data</b> folder.</span>
+    <div class="card">
+      <h2>Recorded counts</h2>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Day type</th><th>Round</th><th>Destination</th><th>Passengers</th>
+        <th>Reservations</th><th>Searches</th><th>By</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="c_table"></tbody></table></div>
+      <div class="bar-actions">
+        <button class="btn export" id="c_export">Export passenger counts (collected_counts.csv)</button>
+        <span class="note">Save the file into the project's <b>data</b> folder.</span>
+        <span class="spacer"></span>
+        <button class="btn light" id="demo_btn" type="button">Fill with example data</button>
+        <button class="btn light" id="clear_btn" type="button">Clear all records</button>
+      </div>
     </div>
   </section>
 
   <!-- ===================== 2. TRIP LOG ===================== -->
   <section class="panel" id="panel-trips">
-    <p class="note">Used to verify the round-trip time and whether a bus that leaves at 06:50 is back in time for the 08:50 round.</p>
-    <form id="tripForm">
-      <div class="row">
-        <div class="field"><label>Date</label><input type="date" id="t_date" required></div>
-        <div class="field"><label>Round</label>
-          <select id="t_round"><option value="R1">R1 - 06:50</option><option value="R2">R2 - 08:50</option></select></div>
-        <div class="field"><label>Bus</label>
-          <select id="t_bus"><option>Bus1</option><option>Bus2</option><option>Bus3</option><option>Bus4</option><option>Bus5</option><option>Bus6</option></select></div>
-        <div class="field"><label>Route</label>
-          <select id="t_route">
-            <option value="RA">RA - Fifth Settlement + North 90</option>
-            <option value="RB">RB - Rehab Gate 1 + Rehab Gate 20</option>
-            <option value="RC">RC - Third Settlement</option>
-            <option value="RD">RD - First Settlement</option>
-          </select></div>
+    <div class="grid">
+      <div class="card">
+        <h2>Log a bus trip</h2>
+        <p class="lead">Used to check the round-trip time and whether a bus that leaves at 06:50 is back in time for the 08:50 round.</p>
+        <form id="tripForm">
+          <div class="row">
+            <div class="field"><label>Date</label><input type="date" id="t_date" required></div>
+            <div class="field"><label>Round</label>
+              <select id="t_round"><option value="R1">R1 - 06:50</option><option value="R2">R2 - 08:50</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Bus</label>
+              <select id="t_bus"><option>Bus1</option><option>Bus2</option><option>Bus3</option><option>Bus4</option><option>Bus5</option><option>Bus6</option></select></div>
+            <div class="field"><label>Route</label>
+              <select id="t_route">
+                <option value="RA">RA - Fifth Settlement + North 90</option>
+                <option value="RB">RB - Rehab Gate 1 + Rehab Gate 20</option>
+                <option value="RC">RC - Third Settlement</option>
+                <option value="RD">RD - First Settlement</option>
+              </select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Actual departure time</label><input type="time" id="t_dep" required></div>
+            <div class="field"><label>Actual return time <span class="hint">(back at the start point)</span></label><input type="time" id="t_ret" required></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Recorded by</label><input type="text" id="t_by" placeholder="Name or initials" required></div>
+            <div class="field"><label>Notes <span class="hint">(optional)</span></label><input type="text" id="t_notes"></div>
+          </div>
+          <button class="btn primary" type="submit">Save trip</button>
+        </form>
+        <div class="msg" id="t_msg"></div>
       </div>
-      <div class="row">
-        <div class="field"><label>Actual departure time</label><input type="time" id="t_dep" required></div>
-        <div class="field"><label>Actual return time <span class="hint">(back at the start point)</span></label><input type="time" id="t_ret" required></div>
-        <div class="field"><label>Recorded by</label><input type="text" id="t_by" required></div>
-        <div class="field"><label>Notes</label><input type="text" id="t_notes"></div>
+      <div class="card">
+        <h2>Trip summary</h2>
+        <p class="lead">A bus must be back by 08:35 to leave again at 08:50 (assumed 15-minute turnaround).</p>
+        <div class="kpis" id="t_stats"></div>
+        <div class="chart-title">Average round trip per route (minutes)</div>
+        <div id="t_chart"><div class="note">No trips yet.</div></div>
+        <div class="note" style="margin-top:6px">Dashed line = 70 minutes, the average round trip confirmed by the transport office.</div>
       </div>
-      <button class="primary" type="submit">Save trip</button>
-    </form>
-    <div class="msg" id="t_msg"></div>
-    <h2>Logged trips</h2>
-    <table><thead><tr><th>Date</th><th>Round</th><th>Bus</th><th>Route</th><th>Departure</th><th>Return</th>
-      <th>Round trip (min)</th><th>Back by 08:35?</th><th>By</th><th></th></tr></thead>
-      <tbody id="t_table"></tbody></table>
-    <div class="bar"><button class="export" id="t_export">Export trip log (trip_log.csv)</button>
-      <span class="note">08:35 = 08:50 departure minus the assumed 15-minute turnaround (TURNAROUND_MINUTES in allocate.py).</span></div>
+    </div>
+    <div class="card">
+      <h2>Logged trips</h2>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Round</th><th>Bus</th><th>Route</th><th>Departure</th><th>Return</th>
+        <th>Round trip (min)</th><th>Back by 08:35?</th><th>By</th><th></th></tr></thead>
+        <tbody id="t_table"></tbody></table></div>
+      <div class="bar-actions">
+        <button class="btn export" id="t_export">Export trip log (trip_log.csv)</button>
+        <span class="note">08:35 = 08:50 departure minus the assumed 15-minute turnaround (TURNAROUND_MINUTES in allocate.py).</span>
+      </div>
+    </div>
   </section>
 
   <!-- ===================== 3. RECOMMENDATIONS ===================== -->
   <section class="panel" id="panel-reco">
-    <p class="note">Run <b>allocate.py</b>, then load <b>allocation_results.csv</b> from the project's <b>results</b> folder.</p>
-    <div class="row">
-      <div class="field"><label>allocation_results.csv</label><input type="file" id="f_results" accept=".csv"></div>
-      <div class="field" style="flex:2 1 320px"><label>Scenario and destination split</label><select id="r_case"></select></div>
+    <div class="source">
+      <span id="r_source"></span>
+      <span class="spacer"></span>
+      <span class="file-btn btn light">Load allocation_results.csv<input type="file" id="f_results" accept=".csv"></span>
     </div>
-    <div class="stats" id="r_stats"></div>
-    <h2>Buses per route group (one round)</h2>
-    <table><thead><tr><th>Route group</th><th>Destinations</th><th>Passengers</th><th>Buses</th><th>Seats used</th></tr></thead>
-      <tbody id="r_table"></tbody></table>
+
+    <div class="card">
+      <div class="row">
+        <div class="field"><label id="r_sel1_label">Passengers per round</label><select id="r_sel1"></select></div>
+        <div class="field" style="flex:2 1 320px"><label id="r_sel2_label">How passengers are spread across the areas</label><select id="r_sel2"></select></div>
+      </div>
+    </div>
+
+    <div class="hero" id="r_hero"></div>
+
+    <div class="card">
+      <h2>Buses per route group (one round)</h2>
+      <p class="lead">Areas that can share a bus form one route group. Each bus has 50 seats.</p>
+      <div id="r_routes"></div>
+      <details>
+        <summary>How is this calculated?</summary>
+        <p id="r_explain"></p>
+      </details>
+    </div>
     <p class="note" id="r_note"></p>
   </section>
-</div>
+</main>
+<footer>Records are saved in this browser on this computer only. Export them regularly and keep the files in the project's data folder.</footer>
 
 <script>
+  // ---------- settings ----------
+  const DESTS = ["Fifth Settlement","North 90","Rehab Gate 1","Rehab Gate 20","Third Settlement","First Settlement"];
+  const ROUTE_GROUPS = [
+    { id: "RA", dests: ["Fifth Settlement", "North 90"] },
+    { id: "RB", dests: ["Rehab Gate 1", "Rehab Gate 20"] },
+    { id: "RC", dests: ["Third Settlement"] },
+    { id: "RD", dests: ["First Settlement"] }
+  ];
+  const SEATS = 50, FLEET = 6, CURRENT_BUSES = 6, COST_PER_BUS_DAY = 1485;
+  const TURNAROUND_DEADLINE = 8 * 60 + 35;
+  const SHORT_ROUTE = { RA: "RA · Fifth + North 90", RB: "RB · Rehab 1 + 20", RC: "RC · Third Settl.", RD: "RD · First Settl." };
+  const SCENARIO_NAMES = { "100": "low-demand day", "116": "typical day -20%", "145": "typical day", "174": "typical day +20%" };
+  // Latest model results (allocate.py -> results/allocation_results.csv), used until a new file is loaded.
+  const DEFAULT_RESULTS_CSV = `scenario_id,passengers_per_round,pattern_id,pattern_name,Fifth Settlement,North 90,Rehab Gate 1,Rehab Gate 20,Third Settlement,First Settlement,buses_RA,buses_RB,buses_RC,buses_RD,capacity_only_bound,model_buses_per_round,distinct_buses_both_rounds,fleet_ok,baseline_unmet_per_round
+S1,100,P1,Uniform split,17,17,17,17,16,16,1,1,1,1,2,4,4,yes,0
+S1,100,P2,Pair-heavy (compatible pairs carry 70%),18,18,17,17,15,15,1,1,1,1,2,4,4,yes,0
+S1,100,P3,Singleton-heavy (Third + First carry 60%),10,10,10,10,30,30,1,1,1,1,2,4,4,yes,0
+S1,100,P4,Fifth Settlement dominant (50%),50,10,10,10,10,10,2,1,1,1,2,5,5,yes,0
+S1,100,P5,Rehab dominant (Rehab gates carry 50%),13,13,30,20,12,12,1,1,1,1,2,4,4,yes,0
+S1,100,P6,Third Settlement dominant (50%),10,10,10,10,50,10,1,1,1,1,2,4,4,yes,0
+S2,145,P1,Uniform split,25,24,24,24,24,24,1,1,1,1,3,4,4,yes,0
+S2,145,P2,Pair-heavy (compatible pairs carry 70%),26,25,25,25,22,22,2,1,1,1,3,5,5,yes,0
+S2,145,P3,Singleton-heavy (Third + First carry 60%),15,15,15,14,43,43,1,1,1,1,3,4,4,yes,0
+S2,145,P4,Fifth Settlement dominant (50%),73,15,15,14,14,14,2,1,1,1,3,5,5,yes,23
+S2,145,P5,Rehab dominant (Rehab gates carry 50%),18,18,44,29,18,18,1,2,1,1,3,5,5,yes,0
+S2,145,P6,Third Settlement dominant (50%),15,15,15,14,72,14,1,1,2,1,3,5,5,yes,22
+S4,116,P1,Uniform split,20,20,19,19,19,19,1,1,1,1,3,4,4,yes,0
+S4,116,P2,Pair-heavy (compatible pairs carry 70%),20,20,20,20,18,18,1,1,1,1,3,4,4,yes,0
+S4,116,P3,Singleton-heavy (Third + First carry 60%),12,12,11,11,35,35,1,1,1,1,3,4,4,yes,0
+S4,116,P4,Fifth Settlement dominant (50%),58,12,12,12,11,11,2,1,1,1,3,5,5,yes,8
+S4,116,P5,Rehab dominant (Rehab gates carry 50%),15,15,35,23,14,14,1,2,1,1,3,5,5,yes,0
+S4,116,P6,Third Settlement dominant (50%),12,12,12,11,58,11,1,1,2,1,3,5,5,yes,8
+S5,174,P1,Uniform split,29,29,29,29,29,29,2,2,1,1,4,6,6,yes,0
+S5,174,P2,Pair-heavy (compatible pairs carry 70%),31,31,30,30,26,26,2,2,1,1,4,6,6,yes,0
+S5,174,P3,Singleton-heavy (Third + First carry 60%),18,18,17,17,52,52,1,1,2,2,4,6,6,yes,4
+S5,174,P4,Fifth Settlement dominant (50%),87,18,18,17,17,17,3,1,1,1,4,6,6,yes,37
+S5,174,P5,Rehab dominant (Rehab gates carry 50%),22,22,52,35,22,21,1,2,1,1,4,5,5,yes,2
+S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37`;
+
   // ---------- storage (wrapped: some browsers block localStorage for local files) ----------
   function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* memory only */ } }
   let counts = load("giuCountsV2");
   let trips = load("giuTripsV2");
-  const DESTS = ["Fifth Settlement","North 90","Rehab Gate 1","Rehab Gate 20","Third Settlement","First Settlement"];
-  const TURNAROUND_DEADLINE = 8 * 60 + 35;
 
   // ---------- helpers ----------
   const $ = id => document.getElementById(id);
+  const fmt = n => Number(n).toLocaleString("en-US");
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function dayType(iso) {
     const wd = new Date(iso + "T12:00:00").getDay(); // 0 Sun ... 5 Fri, 6 Sat
     if (wd === 5) return "no service";
     return (wd === 6 || wd === 4) ? "low" : "typical";
   }
-  function cell(tr, text) { const td = document.createElement("td"); td.textContent = text; tr.appendChild(td); return td; }
-  function flash(id, text, kind) { const el = $(id); el.textContent = text; el.className = "msg " + kind; el.style.display = "block"; setTimeout(() => el.style.display = "none", 4000); }
+  function cell(tr, text) { const td = document.createElement("td"); td.textContent = (text === undefined || text === null) ? "" : text; tr.appendChild(td); return td; }
+  function flash(id, text, kind) { const m = $(id); m.textContent = text; m.className = "msg " + kind; m.style.display = "block"; setTimeout(() => m.style.display = "none", 4000); }
   function toMin(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
   function csvEscape(v) { v = (v === undefined || v === null) ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function download(name, header, rows) {
@@ -178,8 +353,31 @@
       else val += ch;
     }
     if (val !== "" || row.length) { row.push(val); rows.push(row); }
-    const head = rows.shift() || [];
+    const head = (rows.shift() || []).map(h => h.replace(/^\uFEFF/, "").trim());
     return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+  }
+  function kpi(container, value, label, alert) {
+    const d = el("div", "kpi" + (alert ? " alert" : "")); d.appendChild(el("b", "", value)); d.appendChild(el("span", "", label)); container.appendChild(d);
+  }
+  function hbars(container, items, max, refValue, refTitle) {
+    container.innerHTML = "";
+    items.forEach(it => {
+      const r = el("div", "hbar"); r.title = it.label + ": " + it.value;
+      r.appendChild(el("div", "", it.label));
+      const tr = el("div", "track"); const f = el("div", "fill"); f.style.width = Math.min(100, it.value / max * 100) + "%"; tr.appendChild(f);
+      if (refValue) { const rf = el("div", "ref"); rf.style.left = Math.min(100, refValue / max * 100) + "%"; rf.title = refTitle; tr.appendChild(rf); }
+      r.appendChild(tr); r.appendChild(el("div", "val", it.value)); container.appendChild(r);
+    });
+  }
+  function busIcon(color) {
+    const ns = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(ns, "svg"); s.setAttribute("width", "34"); s.setAttribute("height", "26"); s.setAttribute("viewBox", "0 0 34 26");
+    const parts = [["rect", { x: 1, y: 1, width: 32, height: 19, rx: 4, fill: color }],
+      ["rect", { x: 4, y: 4, width: 7, height: 6, rx: 1.5, fill: "#fff" }], ["rect", { x: 13.5, y: 4, width: 7, height: 6, rx: 1.5, fill: "#fff" }],
+      ["rect", { x: 23, y: 4, width: 7, height: 6, rx: 1.5, fill: "#fff" }],
+      ["circle", { cx: 9, cy: 21, r: 3.5, fill: "#1d2329" }], ["circle", { cx: 25, cy: 21, r: 3.5, fill: "#1d2329" }]];
+    parts.forEach(([t, a]) => { const e = document.createElementNS(ns, t); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); s.appendChild(e); });
+    return s;
   }
 
   // ---------- tabs ----------
@@ -205,15 +403,19 @@
     if (i >= 0) { counts[i] = rec; flash("c_msg", "A record for this date, round and destination already existed - it was updated.", "warn"); }
     else { counts.push(rec); flash("c_msg", "Passenger count saved.", "ok"); }
     save("giuCountsV2", counts);
+    // move on to the next destination to make entering a whole round quicker
+    const next = DESTS.indexOf(rec.destination) + 1; if (next < DESTS.length) $("c_dest").value = DESTS[next];
     $("c_pax").value = ""; $("c_res").value = ""; $("c_search").value = ""; $("c_notes").value = "";
     renderCounts();
   });
   function renderCounts() {
     const tb = $("c_table"); tb.innerHTML = "";
-    counts.slice().sort((a, b) => (b.date + b.round_id).localeCompare(a.date + a.round_id)).forEach(r => {
+    const sorted = counts.slice().sort((a, b) => (b.date + b.round_id).localeCompare(a.date + a.round_id) || DESTS.indexOf(a.destination) - DESTS.indexOf(b.destination));
+    if (!sorted.length) { const tr = el("tr"); const td = cell(tr, "No passenger counts recorded yet."); td.colSpan = 10; td.className = "empty"; tb.appendChild(tr); }
+    sorted.forEach(r => {
       const tr = document.createElement("tr");
       [r.date, r.day_type, r.round_id, r.destination, r.passengers, r.reservations, r.searches, r.recorded_by, r.notes].forEach(v => cell(tr, v));
-      const btn = document.createElement("button"); btn.className = "del"; btn.textContent = "Delete";
+      const btn = el("button", "btn del", "Delete");
       btn.onclick = () => { counts = counts.filter(x => x !== r); save("giuCountsV2", counts); renderCounts(); };
       tr.appendChild(document.createElement("td")).appendChild(btn); tb.appendChild(tr);
     });
@@ -223,18 +425,53 @@
     const incomplete = Object.entries(rounds).filter(([, s]) => s.size < DESTS.length);
     const dates = new Set(counts.map(r => r.date));
     $("c_stats").innerHTML = "";
-    [["Records", counts.length], ["Days covered", dates.size], ["Rounds recorded", Object.keys(rounds).length],
-     ["Rounds missing a destination", incomplete.length]].forEach(([k, v]) => {
-      const d = document.createElement("div"); d.className = "stat"; const b = document.createElement("b"); b.textContent = v;
-      d.appendChild(b); d.appendChild(document.createTextNode(k)); $("c_stats").appendChild(d); });
+    kpi($("c_stats"), counts.length, "Records");
+    kpi($("c_stats"), dates.size, "Days covered");
+    kpi($("c_stats"), Object.keys(rounds).length, "Rounds recorded");
+    kpi($("c_stats"), incomplete.length, "Rounds missing a destination", incomplete.length > 0);
+    $("c_missing").style.display = incomplete.length ? "block" : "none";
     $("c_missing").textContent = incomplete.length
       ? "Incomplete rounds: " + incomplete.slice(0, 6).map(([k, s]) => k + " (missing " + DESTS.filter(d => !s.has(d)).join(", ") + ")").join("; ")
         + ". Destinations with no passengers should be recorded as 0."
       : "";
+    // chart: passengers per destination in the latest recorded round
+    if (sorted.length) {
+      const latest = sorted[0], key = latest.date + "|" + latest.round_id;
+      const inRound = counts.filter(r => r.date + "|" + r.round_id === key);
+      const items = DESTS.map(d => { const f = inRound.find(r => r.destination === d); return { label: d, value: f ? f.passengers : 0 }; });
+      const max = Math.max(60, ...items.map(i => i.value)) * 1.1;
+      $("c_chart_title").textContent = "Latest recorded round: " + latest.date + ", " + (latest.round_id === "R1" ? "06:50" : "08:50");
+      hbars($("c_chart"), items, max, SEATS, "50 seats = one bus");
+      const total = items.reduce((s, i) => s + i.value, 0);
+      $("c_chart_note").textContent = "Total " + total + " passengers. Dashed line = 50 seats, the capacity of one bus.";
+    } else {
+      $("c_chart_title").textContent = "Latest recorded round";
+      $("c_chart").innerHTML = '<div class="note">No records yet. Save a passenger count, or click "Fill with example data".</div>';
+      $("c_chart_note").textContent = "";
+    }
   }
   $("c_export").addEventListener("click", () => {
     if (!counts.length) { flash("c_msg", "No records to export yet.", "warn"); return; }
     download("collected_counts.csv", ["date","day_type","round_id","destination","passengers","reservations","searches","recorded_by","notes"], counts);
+  });
+  $("demo_btn").addEventListener("click", () => {
+    const d = new Date(); if (d.getDay() === 5) d.setDate(d.getDate() - 1);
+    const iso = d.toISOString().slice(0, 10), dt = dayType(iso);
+    const r1 = [31, 17, 24, 15, 29, 22], r2 = [26, 14, 21, 12, 25, 19];
+    [["R1", r1], ["R2", r2]].forEach(([rid, vals]) => DESTS.forEach((dest, i) => {
+      counts = counts.filter(r => !(r.date === iso && r.round_id === rid && r.destination === dest));
+      counts.push({ date: iso, day_type: dt, round_id: rid, destination: dest, passengers: vals[i], reservations: "", searches: "", recorded_by: "DEMO", notes: "example data" });
+    }));
+    const demoTrips = [["R1", "Bus1", "RA", "06:50", "08:02"], ["R1", "Bus2", "RB", "06:50", "07:58"], ["R1", "Bus3", "RC", "06:52", "08:05"], ["R1", "Bus4", "RD", "06:50", "07:55"]];
+    demoTrips.forEach(([rid, bus, route, dep, ret]) => trips.push({ date: iso, round_id: rid, bus_id: bus, route_id: route, departure_time: dep, return_time: ret, recorded_by: "DEMO", notes: "example data" }));
+    save("giuCountsV2", counts); save("giuTripsV2", trips); renderCounts(); renderTrips();
+    flash("c_msg", "Example data added (recorded by DEMO). Delete it before collecting real data.", "ok");
+  });
+  $("clear_btn").addEventListener("click", () => {
+    if (!counts.length && !trips.length) { flash("c_msg", "There are no records to clear.", "warn"); return; }
+    if (!window.confirm("Delete ALL passenger counts and trips saved in this browser? Export them first if you need them.")) return;
+    counts = []; trips = []; save("giuCountsV2", counts); save("giuTripsV2", trips); renderCounts(); renderTrips();
+    flash("c_msg", "All records were cleared.", "ok");
   });
 
   // ---------- 2. trip log ----------
@@ -247,17 +484,36 @@
   });
   function renderTrips() {
     const tb = $("t_table"); tb.innerHTML = "";
-    trips.slice().sort((a, b) => (b.date + b.round_id).localeCompare(a.date + a.round_id)).forEach(r => {
+    const sorted = trips.slice().sort((a, b) => (b.date + b.round_id + b.bus_id).localeCompare(a.date + a.round_id + a.bus_id));
+    if (!sorted.length) { const tr = el("tr"); const td = cell(tr, "No trips logged yet."); td.colSpan = 10; td.className = "empty"; tb.appendChild(tr); }
+    sorted.forEach(r => {
       const tr = document.createElement("tr");
       const rt = toMin(r.return_time) - toMin(r.departure_time);
       [r.date, r.round_id, r.bus_id, r.route_id, r.departure_time, r.return_time, rt].forEach(v => cell(tr, v));
-      const ok = cell(tr, r.round_id === "R1" ? (toMin(r.return_time) <= TURNAROUND_DEADLINE ? "Yes" : "No") : "-");
-      if (r.round_id === "R1") ok.className = toMin(r.return_time) <= TURNAROUND_DEADLINE ? "good" : "bad";
+      const td = document.createElement("td");
+      if (r.round_id === "R1") { const ok = toMin(r.return_time) <= TURNAROUND_DEADLINE; td.appendChild(el("span", "pill " + (ok ? "yes" : "no"), ok ? "Yes" : "No")); }
+      else td.textContent = "-";
+      tr.appendChild(td);
       cell(tr, r.recorded_by);
-      const btn = document.createElement("button"); btn.className = "del"; btn.textContent = "Delete";
+      const btn = el("button", "btn del", "Delete");
       btn.onclick = () => { trips = trips.filter(x => x !== r); save("giuTripsV2", trips); renderTrips(); };
       tr.appendChild(document.createElement("td")).appendChild(btn); tb.appendChild(tr);
     });
+    // summary
+    $("t_stats").innerHTML = "";
+    const r1 = trips.filter(t => t.round_id === "R1");
+    const back = r1.filter(t => toMin(t.return_time) <= TURNAROUND_DEADLINE).length;
+    const avg = trips.length ? Math.round(trips.reduce((s, t) => s + toMin(t.return_time) - toMin(t.departure_time), 0) / trips.length) : "-";
+    kpi($("t_stats"), trips.length, "Trips logged");
+    kpi($("t_stats"), avg, "Average round trip (min)");
+    kpi($("t_stats"), r1.length ? back + " of " + r1.length : "-", "06:50 buses back by 08:35");
+    kpi($("t_stats"), r1.length - back, "Buses back too late", r1.length - back > 0);
+    const items = ROUTE_GROUPS.map(g => {
+      const ts = trips.filter(t => t.route_id === g.id);
+      return { label: SHORT_ROUTE[g.id], value: ts.length ? Math.round(ts.reduce((s, t) => s + toMin(t.return_time) - toMin(t.departure_time), 0) / ts.length) : 0 };
+    });
+    if (trips.length) hbars($("t_chart"), items, 120, 70, "70 minutes (confirmed average)");
+    else $("t_chart").innerHTML = '<div class="note">No trips yet.</div>';
   }
   $("t_export").addEventListener("click", () => {
     if (!trips.length) { flash("t_msg", "No trips to export yet.", "warn"); return; }
@@ -265,51 +521,106 @@
   });
 
   // ---------- 3. recommendations ----------
-  const ROUTE_GROUPS = [
-    { id: "RA", dests: ["Fifth Settlement", "North 90"] },
-    { id: "RB", dests: ["Rehab Gate 1", "Rehab Gate 20"] },
-    { id: "RC", dests: ["Third Settlement"] },
-    { id: "RD", dests: ["First Settlement"] }
-  ];
-  let results = [];
-  function stat(k, v) {
-    const d = document.createElement("div"); d.className = "stat"; const b = document.createElement("b"); b.textContent = v;
-    d.appendChild(b); d.appendChild(document.createTextNode(k)); $("r_stats").appendChild(d);
+  let results = [], mode = "scenarios", sourceName = "";
+  function setResults(rows, name) {
+    if (!rows.length) { $("r_source").textContent = "The file has no rows. Please load allocation_results.csv or observed_results.csv."; return; }
+    results = rows; sourceName = name;
+    mode = ("scenario_id" in rows[0]) ? "scenarios" : ("day_type" in rows[0] ? "observed" : "unknown");
+    if (mode === "unknown") { $("r_source").textContent = "This file is not a result file of allocate.py."; return; }
+    const s1 = $("r_sel1"), s2 = $("r_sel2"); s1.innerHTML = ""; s2.innerHTML = "";
+    if (mode === "scenarios") {
+      $("r_sel1_label").textContent = "Passengers per round";
+      $("r_sel2_label").textContent = "How passengers are spread across the areas";
+      [...new Map(rows.map(r => [r.passengers_per_round, r.scenario_id])).entries()].sort((a, b) => a[0] - b[0]).forEach(([pax, sid]) => {
+        const o = el("option", "", pax + " passengers - " + (SCENARIO_NAMES[pax] || "scenario") + " (" + sid + ")"); o.value = pax; s1.appendChild(o); });
+      [...new Map(rows.map(r => [r.pattern_id, r.pattern_name])).entries()].forEach(([pid, pname]) => {
+        const o = el("option", "", pid + " - " + pname); o.value = pid; s2.appendChild(o); });
+      if ([...s1.options].some(o => o.value === "145")) s1.value = "145";
+      $("r_source").innerHTML = "";
+      $("r_source").append("Showing: ", el("b", "", sourceName), " (simulated scenarios). After running allocate.py again, load the new file here.");
+    } else {
+      $("r_sel1_label").textContent = "Day type";
+      $("r_sel2_label").textContent = "Departure round";
+      [...new Set(rows.map(r => r.day_type))].forEach(d => { const o = el("option", "", d === "low" ? "Low-demand day (Sat, Thu)" : "Typical day (Sun-Wed)"); o.value = d; s1.appendChild(o); });
+      [...new Set(rows.map(r => r.round_id))].forEach(r => { const o = el("option", "", r === "R1" ? "R1 - 06:50" : "R2 - 08:50"); o.value = r; s2.appendChild(o); });
+      $("r_source").innerHTML = "";
+      $("r_source").append("Showing: ", el("b", "", sourceName), " (planned from the passenger counts recorded in the dashboard).");
+    }
+    renderReco();
   }
   $("f_results").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
     const rd = new FileReader();
-    rd.onload = () => {
-      results = parseCSV(rd.result);
-      $("r_case").innerHTML = "";
-      results.forEach((r, i) => { const o = document.createElement("option"); o.value = i;
-        o.textContent = r.scenario_id + " - " + r.passengers_per_round + " passengers - " + r.pattern_id + " " + r.pattern_name;
-        $("r_case").appendChild(o); });
-      renderReco();
-    };
+    rd.onload = () => setResults(parseCSV(rd.result), f.name);
     rd.readAsText(f);
   });
-  $("r_case").addEventListener("change", renderReco);
+  $("r_sel1").addEventListener("change", renderReco);
+  $("r_sel2").addEventListener("change", renderReco);
+
+  function heroBox(cls, title, value, sub) {
+    const b = el("div", "box " + cls); b.appendChild(el("div", "t", title)); b.appendChild(el("div", "v", value)); if (sub) b.appendChild(el("div", "s", sub)); return b;
+  }
   function renderReco() {
-    const r = results[Number($("r_case").value)]; if (!r) return;
-    $("r_stats").innerHTML = "";
-    stat("Buses per round (model)", r.model_buses_per_round);
-    stat("Capacity-only bound", r.capacity_only_bound);
-    stat("Distinct buses, both rounds", r.distinct_buses_both_rounds);
-    stat("Fleet of 6 enough?", r.fleet_ok);
-    stat("No seat if 1 bus per destination", r.baseline_unmet_per_round);
-    const tb = $("r_table"); tb.innerHTML = "";
+    let r;
+    if (mode === "scenarios") r = results.find(x => x.passengers_per_round === $("r_sel1").value && x.pattern_id === $("r_sel2").value);
+    else r = results.find(x => x.day_type === $("r_sel1").value && x.round_id === $("r_sel2").value);
+    const hero = $("r_hero"); hero.innerHTML = ""; $("r_routes").innerHTML = "";
+    if (!r) { hero.appendChild(el("div", "note", "No result for this combination.")); return; }
+
+    const demand = {}; DESTS.forEach(d => demand[d] = Number(r[d] || 0));
+    const total = DESTS.reduce((s, d) => s + demand[d], 0);
+    const buses = Number(mode === "scenarios" ? r.model_buses_per_round : r.model_buses);
+    const distinct = Number(r.distinct_buses_both_rounds);
+    const fleetOk = String(r.fleet_ok).toLowerCase() === "yes";
+    const unmet = (r.baseline_unmet_per_round !== undefined && r.baseline_unmet_per_round !== "")
+      ? Number(r.baseline_unmet_per_round) : DESTS.reduce((s, d) => s + Math.max(0, demand[d] - SEATS), 0);
+    // each bus does both morning trips, so the daily cost depends on the buses needed for both rounds
+    const saving = (CURRENT_BUSES - distinct) * COST_PER_BUS_DAY;
+
+    // main answer
+    const main = el("div", "main");
+    main.appendChild(el("div", "big", buses + (buses === 1 ? " bus" : " buses")));
+    main.appendChild(el("div", "lbl", "Recommended per round for " + total + " passengers"));
+    main.appendChild(el("div", "sub", buses < CURRENT_BUSES ? (CURRENT_BUSES - buses) + " fewer than today (" + CURRENT_BUSES + " buses)" : (buses === CURRENT_BUSES ? "Same as today (" + CURRENT_BUSES + " buses)" : "More than today (" + CURRENT_BUSES + " buses)")));
+    hero.appendChild(main);
+    hero.appendChild(heroBox(saving > 0 ? "good" : "", "Daily saving", saving > 0 ? "EGP " + fmt(saving) : "EGP 0",
+      "Model: EGP " + fmt(distinct * COST_PER_BUS_DAY) + " vs today: EGP " + fmt(CURRENT_BUSES * COST_PER_BUS_DAY) + " per day"));
+    hero.appendChild(heroBox(fleetOk ? "good" : "bad", "Fleet check", fleetOk ? "Enough" : "Not enough",
+      distinct + " of " + FLEET + " buses needed for both rounds"));
+    hero.appendChild(heroBox(unmet > 0 ? "bad" : "good", "Today's method (1 bus per area)", unmet > 0 ? unmet + " without a seat" : "Everyone seated",
+      unmet > 0 ? "The model seats everyone" : "but uses " + CURRENT_BUSES + " buses"));
+
+    // route groups
     ROUTE_GROUPS.forEach(g => {
-      const pax = g.dests.reduce((s, d) => s + Number(r[d] || 0), 0);
-      const buses = Number(r["buses_" + g.id] || 0);
-      const tr = document.createElement("tr");
-      [g.id, g.dests.join(" + "), pax, buses, buses ? pax + " / " + (buses * 50) : "-"].forEach(v => cell(tr, v));
-      tb.appendChild(tr);
+      const pax = g.dests.reduce((s, d) => s + demand[d], 0);
+      const n = Number(r["buses_" + g.id] || 0);
+      const row = el("div", "route");
+      const a = el("div"); a.appendChild(el("div", "name", g.id + " · " + g.dests.join(" + ")));
+      a.appendChild(el("div", "dests", g.dests.map(d => d + ": " + demand[d]).join(" · ") + "  →  " + pax + " passengers"));
+      const b = el("div", "buses"); for (let i = 0; i < n; i++) b.appendChild(busIcon("#257de0"));
+      b.appendChild(el("span", "n", n === 0 ? "no bus needed" : n + (n === 1 ? " bus" : " buses")));
+      const c = el("div", "seats"); const tr = el("div", "track"); const f = el("div", "fill");
+      f.style.width = (n ? Math.min(100, pax / (n * SEATS) * 100) : 0) + "%"; tr.appendChild(f); c.appendChild(tr);
+      c.appendChild(el("div", "cap", n ? pax + " of " + n * SEATS + " seats used" : "-"));
+      c.title = n ? pax + " passengers on " + n * SEATS + " seats" : "";
+      row.appendChild(a); row.appendChild(b); row.appendChild(c); $("r_routes").appendChild(row);
     });
-    $("r_note").textContent = "Destination split " + r.pattern_id + " is simulated. Results show how the model behaves, not a validated plan.";
+
+    // plain explanation, using the first route group as the example
+    const g = ROUTE_GROUPS[0], gp = g.dests.reduce((s, d) => s + demand[d], 0);
+    $("r_explain").textContent = "Passengers of areas that can share a bus are added together, divided by the 50 seats of a bus, and rounded up. "
+      + "For example, " + g.dests.map(d => d + " (" + demand[d] + ")").join(" + ") + " = " + gp + " passengers; "
+      + gp + " ÷ 50 = " + (gp / SEATS).toFixed(2) + ", rounded up = " + Math.ceil(gp / SEATS) + (Math.ceil(gp / SEATS) === 1 ? " bus. " : " buses. ")
+      + "Adding up all route groups gives " + buses + " buses per round. "
+      + "If the areas were ignored, " + total + " ÷ 50 would suggest only " + Math.ceil(total / SEATS) + " buses, but that is not possible because some areas cannot share a bus. "
+      + "The same buses can do both rounds, because a round trip of about 70 minutes plus a 15-minute turnaround fits into the 120 minutes between 06:50 and 08:50.";
+    $("r_note").textContent = mode === "scenarios"
+      ? "The split of passengers across the areas is simulated until real counts have been collected. The results show how the model behaves; they are not yet a validated plan. Costs exclude driver salaries."
+      : "Planned for a busy day: the 85th percentile of " + (r.days_observed || "the") + " recorded days. Costs exclude driver salaries.";
   }
 
   renderCounts(); renderTrips();
+  setResults(parseCSV(DEFAULT_RESULTS_CSV), "latest model results (allocation_results.csv)");
 </script>
 </body>
 </html>
