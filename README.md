@@ -1,6 +1,7 @@
 # Optimizing Campus Mobility: Shuttle Bus Allocation at GIU
 
 **Bachelor thesis project, Business Informatics, German International University (GIU), 2026**
+
 Author: Adam El-Sherbiny · Supervisor: Dr. Nadeen Omar
 
 This repository contains the decision-support artifact developed in the thesis. It consists of a data-collection dashboard and an allocation model that recommend the smallest number of shuttle buses GIU needs in each morning round. The recommendation respects seat capacity, the areas that can share a bus, the size of the fleet and the time a bus needs to return for the second round.
