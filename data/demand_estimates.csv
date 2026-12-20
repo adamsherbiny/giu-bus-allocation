@@ -1,0 +1,4 @@
+period,passengers_per_round,basis
+Low,100,Estimate based on available transport information
+Typical,145,Driver estimate
+Peak,145,Assumed equal to typical demand

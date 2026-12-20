@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIU Shuttle Data Collection and Decision Support (Prototype v2)</title>
+<style>
+  :root { --blue:#00509e; --dark:#003366; --green:#1e7e34; --bg:#f4f7f6; --line:#d9dee3; --muted:#5f6b76; --warn:#8a5a00; --warnbg:#fff4d6; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: #1d2329; }
+  .container { max-width: 980px; margin: auto; background: #fff; padding: 26px 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  h1 { color: var(--dark); text-align: center; margin: 0 0 4px; font-size: 26px; }
+  .sub { text-align: center; color: var(--muted); margin: 0 0 18px; }
+  .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--blue); margin-bottom: 18px; }
+  .tab { background: #e8eef5; color: var(--dark); border: none; padding: 10px 16px; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 15px; }
+  .tab.active { background: var(--blue); color: #fff; }
+  .panel { display: none; } .panel.active { display: block; }
+  h2 { color: var(--blue); font-size: 18px; margin: 18px 0 10px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .field { flex: 1 1 180px; margin-bottom: 12px; }
+  label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+  .hint { font-weight: normal; color: var(--muted); font-size: 12px; }
+  input, select { width: 100%; padding: 9px; border: 1px solid #c4ccd4; border-radius: 4px; font-size: 14px; }
+  button.primary { background: var(--blue); color: #fff; border: none; padding: 11px 18px; border-radius: 4px; cursor: pointer; font-size: 15px; width: 100%; }
+  button.export { background: var(--green); color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  button.del { background: none; border: 1px solid #c4ccd4; border-radius: 4px; cursor: pointer; padding: 3px 8px; }
+  .msg { margin: 10px 0; padding: 9px 12px; border-radius: 4px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; } .msg.warn { background: var(--warnbg); color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 7px; text-align: left; }
+  th { background: var(--blue); color: #fff; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .stat { background: #eef3f8; border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+  .stat b { font-size: 18px; color: var(--dark); display: block; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .note { font-size: 12px; color: var(--muted); }
+  .bad { color: #b02a2a; font-weight: bold; } .good { color: var(--green); font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>GIU Campus Mobility Data Entry</h1>
+  <p class="sub">Record passenger counts and bus trip times, and view the allocation model's recommendations.</p>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="counts">1. Passenger counts</button>
+    <button class="tab" data-tab="trips">2. Bus trip log</button>
+    <button class="tab" data-tab="reco">3. Recommendations</button>
+  </div>
+
+  <!-- ===================== 1. PASSENGER COUNTS ===================== -->
+  <section class="panel active" id="panel-counts">
+    <form id="countForm">
+      <div class="row">
+        <div class="field"><label>Date</label><input type="date" id="c_date" required>
+          <span class="hint" id="c_daytype"></span></div>
+        <div class="field"><label>Departure round</label>
+          <select id="c_round"><option value="R1">R1 - 06:50</option><option value="R2">R2 - 08:50</option></select></div>
+        <div class="field"><label>Destination</label>
+          <select id="c_dest">
+            <option>Fifth Settlement</option><option>North 90</option><option>Rehab Gate 1</option>
+            <option>Rehab Gate 20</option><option>Third Settlement</option><option>First Settlement</option>
+          </select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Passengers boarded <span class="hint">(all buses to this destination)</span></label>
+          <input type="number" id="c_pax" min="0" step="1" required></div>
+        <div class="field"><label>Reservations <span class="hint">(optional)</span></label>
+          <input type="number" id="c_res" min="0" step="1"></div>
+        <div class="field"><label>Searches / requests <span class="hint">(optional)</span></label>
+          <input type="number" id="c_search" min="0" step="1"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Recorded by</label><input type="text" id="c_by" placeholder="Name or initials" required></div>
+        <div class="field"><label>Notes <span class="hint">(optional)</span></label><input type="text" id="c_notes" placeholder="e.g. exam day, bus delayed"></div>
+      </div>
+      <button class="primary" type="submit">Save passenger count</button>
+    </form>
+    <div class="msg" id="c_msg"></div>
+
+    <h2>Data quality</h2>
+    <div class="stats" id="c_stats"></div>
+    <div class="note" id="c_missing"></div>
+
+    <h2>Recorded counts</h2>
+    <table><thead><tr><th>Date</th><th>Day type</th><th>Round</th><th>Destination</th><th>Passengers</th>
+      <th>Reservations</th><th>Searches</th><th>By</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="c_table"></tbody></table>
+    <div class="bar">
+      <button class="export" id="c_export">Export passenger counts (collected_counts.csv)</button>
+      <span class="note">Save the file into the project's <b>data</b> folder.</span>
+    </div>
+  </section>
+
+  <!-- ===================== 2. TRIP LOG ===================== -->
+  <section class="panel" id="panel-trips">
+    <p class="note">Used to verify the round-trip time and whether a bus that leaves at 06:50 is back in time for the 08:50 round.</p>
+    <form id="tripForm">
+      <div class="row">
+        <div class="field"><label>Date</label><input type="date" id="t_date" required></div>
+        <div class="field"><label>Round</label>
+          <select id="t_round"><option value="R1">R1 - 06:50</option><option value="R2">R2 - 08:50</option></select></div>
+        <div class="field"><label>Bus</label>
+          <select id="t_bus"><option>Bus1</option><option>Bus2</option><option>Bus3</option><option>Bus4</option><option>Bus5</option><option>Bus6</option></select></div>
+        <div class="field"><label>Route</label>
+          <select id="t_route">
+            <option value="RA">RA - Fifth Settlement + North 90</option>
+            <option value="RB">RB - Rehab Gate 1 + Rehab Gate 20</option>
+            <option value="RC">RC - Third Settlement</option>
+            <option value="RD">RD - First Settlement</option>
+          </select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Actual departure time</label><input type="time" id="t_dep" required></div>
+        <div class="field"><label>Actual return time <span class="hint">(back at the start point)</span></label><input type="time" id="t_ret" required></div>
+        <div class="field"><label>Recorded by</label><input type="text" id="t_by" required></div>
+        <div class="field"><label>Notes</label><input type="text" id="t_notes"></div>
+      </div>
+      <button class="primary" type="submit">Save trip</button>
+    </form>
+    <div class="msg" id="t_msg"></div>
+    <h2>Logged trips</h2>
+    <table><thead><tr><th>Date</th><th>Round</th><th>Bus</th><th>Route</th><th>Departure</th><th>Return</th>
+      <th>Round trip (min)</th><th>Back by 08:35?</th><th>By</th><th></th></tr></thead>
+      <tbody id="t_table"></tbody></table>
+    <div class="bar"><button class="export" id="t_export">Export trip log (trip_log.csv)</button>
+      <span class="note">08:35 = 08:50 departure minus the assumed 15-minute turnaround (TURNAROUND_MINUTES in allocate.py).</span></div>
+  </section>
+
+  <!-- ===================== 3. RECOMMENDATIONS ===================== -->
+  <section class="panel" id="panel-reco">
+    <p class="note">Run <b>allocate.py</b>, then load <b>allocation_results.csv</b> from the project's <b>results</b> folder.</p>
+    <div class="row">
+      <div class="field"><label>allocation_results.csv</label><input type="file" id="f_results" accept=".csv"></div>
+      <div class="field" style="flex:2 1 320px"><label>Scenario and destination split</label><select id="r_case"></select></div>
+    </div>
+    <div class="stats" id="r_stats"></div>
+    <h2>Buses per route group (one round)</h2>
+    <table><thead><tr><th>Route group</th><th>Destinations</th><th>Passengers</th><th>Buses</th><th>Seats used</th></tr></thead>
+      <tbody id="r_table"></tbody></table>
+    <p class="note" id="r_note"></p>
+  </section>
+</div>
+
+<script>
+  // ---------- storage (wrapped: some browsers block localStorage for local files) ----------
+  function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; } }
+  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* memory only */ } }
+  let counts = load("giuCountsV2");
+  let trips = load("giuTripsV2");
+  const DESTS = ["Fifth Settlement","North 90","Rehab Gate 1","Rehab Gate 20","Third Settlement","First Settlement"];
+  const TURNAROUND_DEADLINE = 8 * 60 + 35;
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  function dayType(iso) {
+    const wd = new Date(iso + "T12:00:00").getDay(); // 0 Sun ... 5 Fri, 6 Sat
+    if (wd === 5) return "no service";
+    return (wd === 6 || wd === 4) ? "low" : "typical";
+  }
+  function cell(tr, text) { const td = document.createElement("td"); td.textContent = text; tr.appendChild(td); return td; }
+  function flash(id, text, kind) { const el = $(id); el.textContent = text; el.className = "msg " + kind; el.style.display = "block"; setTimeout(() => el.style.display = "none", 4000); }
+  function toMin(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+  function csvEscape(v) { v = (v === undefined || v === null) ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function download(name, header, rows) {
+    const text = [header.join(",")].concat(rows.map(r => header.map(h => csvEscape(r[h])).join(","))).join("\n") + "\n";
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function parseCSV(text) {
+    const rows = []; let row = [], val = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { val += '"'; i++; } else if (ch === '"') q = false; else val += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(val); val = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(val); rows.push(row); row = []; val = ""; }
+      else val += ch;
+    }
+    if (val !== "" || row.length) { row.push(val); rows.push(row); }
+    const head = rows.shift() || [];
+    return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+  }
+
+  // ---------- tabs ----------
+  document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active"); $("panel-" + btn.dataset.tab).classList.add("active");
+  }));
+
+  // ---------- 1. passenger counts ----------
+  $("c_date").addEventListener("change", e => { $("c_daytype").textContent = e.target.value ? "Day type: " + dayType(e.target.value) : ""; });
+  $("countForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const rec = {
+      date: $("c_date").value, day_type: dayType($("c_date").value), round_id: $("c_round").value,
+      destination: $("c_dest").value, passengers: parseInt($("c_pax").value, 10),
+      reservations: $("c_res").value, searches: $("c_search").value,
+      recorded_by: $("c_by").value.trim(), notes: $("c_notes").value.trim()
+    };
+    if (rec.day_type === "no service") { flash("c_msg", "Friday is not an operating day - please check the date.", "warn"); return; }
+    if (rec.passengers > 150) { flash("c_msg", "More than 150 passengers to one destination - please check the number.", "warn"); return; }
+    const i = counts.findIndex(r => r.date === rec.date && r.round_id === rec.round_id && r.destination === rec.destination);
+    if (i >= 0) { counts[i] = rec; flash("c_msg", "A record for this date, round and destination already existed - it was updated.", "warn"); }
+    else { counts.push(rec); flash("c_msg", "Passenger count saved.", "ok"); }
+    save("giuCountsV2", counts);
+    $("c_pax").value = ""; $("c_res").value = ""; $("c_search").value = ""; $("c_notes").value = "";
+    renderCounts();
+  });
+  function renderCounts() {
+    const tb = $("c_table"); tb.innerHTML = "";
+    counts.slice().sort((a, b) => (b.date + b.round_id).localeCompare(a.date + a.round_id)).forEach(r => {
+      const tr = document.createElement("tr");
+      [r.date, r.day_type, r.round_id, r.destination, r.passengers, r.reservations, r.searches, r.recorded_by, r.notes].forEach(v => cell(tr, v));
+      const btn = document.createElement("button"); btn.className = "del"; btn.textContent = "Delete";
+      btn.onclick = () => { counts = counts.filter(x => x !== r); save("giuCountsV2", counts); renderCounts(); };
+      tr.appendChild(document.createElement("td")).appendChild(btn); tb.appendChild(tr);
+    });
+    // data-quality summary: which recorded rounds are missing destinations?
+    const rounds = {};
+    counts.forEach(r => { const k = r.date + " " + r.round_id; (rounds[k] = rounds[k] || new Set()).add(r.destination); });
+    const incomplete = Object.entries(rounds).filter(([, s]) => s.size < DESTS.length);
+    const dates = new Set(counts.map(r => r.date));
+    $("c_stats").innerHTML = "";
+    [["Records", counts.length], ["Days covered", dates.size], ["Rounds recorded", Object.keys(rounds).length],
+     ["Rounds missing a destination", incomplete.length]].forEach(([k, v]) => {
+      const d = document.createElement("div"); d.className = "stat"; const b = document.createElement("b"); b.textContent = v;
+      d.appendChild(b); d.appendChild(document.createTextNode(k)); $("c_stats").appendChild(d); });
+    $("c_missing").textContent = incomplete.length
+      ? "Incomplete rounds: " + incomplete.slice(0, 6).map(([k, s]) => k + " (missing " + DESTS.filter(d => !s.has(d)).join(", ") + ")").join("; ")
+        + ". Destinations with no passengers should be recorded as 0."
+      : "";
+  }
+  $("c_export").addEventListener("click", () => {
+    if (!counts.length) { flash("c_msg", "No records to export yet.", "warn"); return; }
+    download("collected_counts.csv", ["date","day_type","round_id","destination","passengers","reservations","searches","recorded_by","notes"], counts);
+  });
+
+  // ---------- 2. trip log ----------
+  $("tripForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const rec = { date: $("t_date").value, round_id: $("t_round").value, bus_id: $("t_bus").value, route_id: $("t_route").value,
+      departure_time: $("t_dep").value, return_time: $("t_ret").value, recorded_by: $("t_by").value.trim(), notes: $("t_notes").value.trim() };
+    if (toMin(rec.return_time) <= toMin(rec.departure_time)) { flash("t_msg", "Return time must be after departure time.", "warn"); return; }
+    trips.push(rec); save("giuTripsV2", trips); flash("t_msg", "Trip saved.", "ok"); renderTrips();
+  });
+  function renderTrips() {
+    const tb = $("t_table"); tb.innerHTML = "";
+    trips.slice().sort((a, b) => (b.date + b.round_id).localeCompare(a.date + a.round_id)).forEach(r => {
+      const tr = document.createElement("tr");
+      const rt = toMin(r.return_time) - toMin(r.departure_time);
+      [r.date, r.round_id, r.bus_id, r.route_id, r.departure_time, r.return_time, rt].forEach(v => cell(tr, v));
+      const ok = cell(tr, r.round_id === "R1" ? (toMin(r.return_time) <= TURNAROUND_DEADLINE ? "Yes" : "No") : "-");
+      if (r.round_id === "R1") ok.className = toMin(r.return_time) <= TURNAROUND_DEADLINE ? "good" : "bad";
+      cell(tr, r.recorded_by);
+      const btn = document.createElement("button"); btn.className = "del"; btn.textContent = "Delete";
+      btn.onclick = () => { trips = trips.filter(x => x !== r); save("giuTripsV2", trips); renderTrips(); };
+      tr.appendChild(document.createElement("td")).appendChild(btn); tb.appendChild(tr);
+    });
+  }
+  $("t_export").addEventListener("click", () => {
+    if (!trips.length) { flash("t_msg", "No trips to export yet.", "warn"); return; }
+    download("trip_log.csv", ["date","round_id","bus_id","route_id","departure_time","return_time","recorded_by","notes"], trips);
+  });
+
+  // ---------- 3. recommendations ----------
+  const ROUTE_GROUPS = [
+    { id: "RA", dests: ["Fifth Settlement", "North 90"] },
+    { id: "RB", dests: ["Rehab Gate 1", "Rehab Gate 20"] },
+    { id: "RC", dests: ["Third Settlement"] },
+    { id: "RD", dests: ["First Settlement"] }
+  ];
+  let results = [];
+  function stat(k, v) {
+    const d = document.createElement("div"); d.className = "stat"; const b = document.createElement("b"); b.textContent = v;
+    d.appendChild(b); d.appendChild(document.createTextNode(k)); $("r_stats").appendChild(d);
+  }
+  $("f_results").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      results = parseCSV(rd.result);
+      $("r_case").innerHTML = "";
+      results.forEach((r, i) => { const o = document.createElement("option"); o.value = i;
+        o.textContent = r.scenario_id + " - " + r.passengers_per_round + " passengers - " + r.pattern_id + " " + r.pattern_name;
+        $("r_case").appendChild(o); });
+      renderReco();
+    };
+    rd.readAsText(f);
+  });
+  $("r_case").addEventListener("change", renderReco);
+  function renderReco() {
+    const r = results[Number($("r_case").value)]; if (!r) return;
+    $("r_stats").innerHTML = "";
+    stat("Buses per round (model)", r.model_buses_per_round);
+    stat("Capacity-only bound", r.capacity_only_bound);
+    stat("Distinct buses, both rounds", r.distinct_buses_both_rounds);
+    stat("Fleet of 6 enough?", r.fleet_ok);
+    stat("No seat if 1 bus per destination", r.baseline_unmet_per_round);
+    const tb = $("r_table"); tb.innerHTML = "";
+    ROUTE_GROUPS.forEach(g => {
+      const pax = g.dests.reduce((s, d) => s + Number(r[d] || 0), 0);
+      const buses = Number(r["buses_" + g.id] || 0);
+      const tr = document.createElement("tr");
+      [g.id, g.dests.join(" + "), pax, buses, buses ? pax + " / " + (buses * 50) : "-"].forEach(v => cell(tr, v));
+      tb.appendChild(tr);
+    });
+    $("r_note").textContent = "Destination split " + r.pattern_id + " is simulated. Results show how the model behaves, not a validated plan.";
+  }
+
+  renderCounts(); renderTrips();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+scenario_id,scenario_name,passengers_per_round,basis
+S1,Low demand,100,Estimate based on available transport information
+S2,Typical demand,145,Driver estimate
+S4,Typical demand -20%,116,Hypothetical sensitivity scenario
+S5,Typical demand +20%,174,Hypothetical sensitivity scenario

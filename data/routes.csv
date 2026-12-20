@@ -1,0 +1,5 @@
+route_id,destinations,round_trip_minutes,status
+RA,Fifth Settlement;North 90,70,driver estimate - to verify
+RB,Rehab Gate 1;Rehab Gate 20,70,driver estimate - to verify
+RC,Third Settlement,70,driver estimate - to verify
+RD,First Settlement,70,driver estimate - to verify

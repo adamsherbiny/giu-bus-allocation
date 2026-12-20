@@ -1,0 +1,3 @@
+round_id,departure_time,return_time,round_trip_minutes,minutes_until_next_round
+R1,06:50,08:00,70,50
+R2,08:50,10:00,70,0

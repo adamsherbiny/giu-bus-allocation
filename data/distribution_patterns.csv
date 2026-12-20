@@ -1,0 +1,7 @@
+pattern_id,pattern_name,Fifth Settlement,North 90,Rehab Gate 1,Rehab Gate 20,Third Settlement,First Settlement
+P1,Uniform split,0.1667,0.1667,0.1667,0.1667,0.1666,0.1666
+P2,Pair-heavy (compatible pairs carry 70%),0.175,0.175,0.175,0.175,0.15,0.15
+P3,Singleton-heavy (Third + First carry 60%),0.10,0.10,0.10,0.10,0.30,0.30
+P4,Fifth Settlement dominant (50%),0.50,0.10,0.10,0.10,0.10,0.10
+P5,Rehab dominant (Rehab gates carry 50%),0.125,0.125,0.30,0.20,0.125,0.125
+P6,Third Settlement dominant (50%),0.10,0.10,0.10,0.10,0.50,0.10
