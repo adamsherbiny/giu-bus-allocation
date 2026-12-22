@@ -151,14 +151,9 @@
               <input type="number" id="c_pax" min="0" step="1" required></div>
           </div>
           <div class="row">
-            <div class="field"><label>Reservations <span class="hint">(optional)</span></label>
-              <input type="number" id="c_res" min="0" step="1"></div>
-            <div class="field"><label>Searches / requests <span class="hint">(optional)</span></label>
-              <input type="number" id="c_search" min="0" step="1"></div>
-          </div>
-          <div class="row">
+            <div class="field"><label>Daily users <span class="hint">(optional)</span></label>
+              <input type="number" id="c_users" min="0" step="1"></div>
             <div class="field"><label>Recorded by</label><input type="text" id="c_by" placeholder="Name or initials" required></div>
-            <div class="field"><label>Notes <span class="hint">(optional)</span></label><input type="text" id="c_notes" placeholder="e.g. exam day, bus delayed"></div>
           </div>
           <button class="btn primary" type="submit">Save passenger count</button>
         </form>
@@ -179,7 +174,7 @@
     <div class="card">
       <h2>Recorded counts</h2>
       <div class="table-wrap"><table><thead><tr><th>Date</th><th>Day type</th><th>Round</th><th>Destination</th><th>Passengers</th>
-        <th>Reservations</th><th>Searches</th><th>By</th><th>Notes</th><th></th></tr></thead>
+        <th>Daily users</th><th>By</th><th></th></tr></thead>
         <tbody id="c_table"></tbody></table></div>
       <div class="bar-actions">
         <button class="btn export" id="c_export">Export passenger counts (collected_counts.csv)</button>
@@ -220,7 +215,6 @@
           </div>
           <div class="row">
             <div class="field"><label>Recorded by</label><input type="text" id="t_by" placeholder="Name or initials" required></div>
-            <div class="field"><label>Notes <span class="hint">(optional)</span></label><input type="text" id="t_notes"></div>
           </div>
           <button class="btn primary" type="submit">Save trip</button>
         </form>
@@ -321,7 +315,8 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
   // ---------- storage (wrapped: some browsers block localStorage for local files) ----------
   function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* memory only */ } }
-  let counts = load("giuCountsV2");
+  // records saved by an earlier version used the name "reservations"
+  let counts = load("giuCountsV2").map(({ reservations, searches, notes, ...r }) => ({ ...r, daily_users: r.daily_users ?? reservations ?? "" }));
   let trips = load("giuTripsV2");
 
   // ---------- helpers ----------
@@ -394,8 +389,8 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
     const rec = {
       date: $("c_date").value, day_type: dayType($("c_date").value), round_id: $("c_round").value,
       destination: $("c_dest").value, passengers: parseInt($("c_pax").value, 10),
-      reservations: $("c_res").value, searches: $("c_search").value,
-      recorded_by: $("c_by").value.trim(), notes: $("c_notes").value.trim()
+      daily_users: $("c_users").value,
+      recorded_by: $("c_by").value.trim()
     };
     if (rec.day_type === "no service") { flash("c_msg", "Friday is not an operating day - please check the date.", "warn"); return; }
     if (rec.passengers > 150) { flash("c_msg", "More than 150 passengers to one destination - please check the number.", "warn"); return; }
@@ -405,16 +400,16 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
     save("giuCountsV2", counts);
     // move on to the next destination to make entering a whole round quicker
     const next = DESTS.indexOf(rec.destination) + 1; if (next < DESTS.length) $("c_dest").value = DESTS[next];
-    $("c_pax").value = ""; $("c_res").value = ""; $("c_search").value = ""; $("c_notes").value = "";
+    $("c_pax").value = ""; $("c_users").value = "";
     renderCounts();
   });
   function renderCounts() {
     const tb = $("c_table"); tb.innerHTML = "";
     const sorted = counts.slice().sort((a, b) => (b.date + b.round_id).localeCompare(a.date + a.round_id) || DESTS.indexOf(a.destination) - DESTS.indexOf(b.destination));
-    if (!sorted.length) { const tr = el("tr"); const td = cell(tr, "No passenger counts recorded yet."); td.colSpan = 10; td.className = "empty"; tb.appendChild(tr); }
+    if (!sorted.length) { const tr = el("tr"); const td = cell(tr, "No passenger counts recorded yet."); td.colSpan = 8; td.className = "empty"; tb.appendChild(tr); }
     sorted.forEach(r => {
       const tr = document.createElement("tr");
-      [r.date, r.day_type, r.round_id, r.destination, r.passengers, r.reservations, r.searches, r.recorded_by, r.notes].forEach(v => cell(tr, v));
+      [r.date, r.day_type, r.round_id, r.destination, r.passengers, r.daily_users, r.recorded_by].forEach(v => cell(tr, v));
       const btn = el("button", "btn del", "Delete");
       btn.onclick = () => { counts = counts.filter(x => x !== r); save("giuCountsV2", counts); renderCounts(); };
       tr.appendChild(document.createElement("td")).appendChild(btn); tb.appendChild(tr);
@@ -452,7 +447,7 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
   }
   $("c_export").addEventListener("click", () => {
     if (!counts.length) { flash("c_msg", "No records to export yet.", "warn"); return; }
-    download("collected_counts.csv", ["date","day_type","round_id","destination","passengers","reservations","searches","recorded_by","notes"], counts);
+    download("collected_counts.csv", ["date","day_type","round_id","destination","passengers","daily_users","recorded_by"], counts);
   });
   $("demo_btn").addEventListener("click", () => {
     const d = new Date(); if (d.getDay() === 5) d.setDate(d.getDate() - 1);
@@ -460,10 +455,10 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
     const r1 = [31, 17, 24, 15, 29, 22], r2 = [26, 14, 21, 12, 25, 19];
     [["R1", r1], ["R2", r2]].forEach(([rid, vals]) => DESTS.forEach((dest, i) => {
       counts = counts.filter(r => !(r.date === iso && r.round_id === rid && r.destination === dest));
-      counts.push({ date: iso, day_type: dt, round_id: rid, destination: dest, passengers: vals[i], reservations: "", searches: "", recorded_by: "DEMO", notes: "example data" });
+      counts.push({ date: iso, day_type: dt, round_id: rid, destination: dest, passengers: vals[i], daily_users: "", recorded_by: "DEMO" });
     }));
     const demoTrips = [["R1", "Bus1", "RA", "06:50", "08:02"], ["R1", "Bus2", "RB", "06:50", "07:58"], ["R1", "Bus3", "RC", "06:52", "08:05"], ["R1", "Bus4", "RD", "06:50", "07:55"]];
-    demoTrips.forEach(([rid, bus, route, dep, ret]) => trips.push({ date: iso, round_id: rid, bus_id: bus, route_id: route, departure_time: dep, return_time: ret, recorded_by: "DEMO", notes: "example data" }));
+    demoTrips.forEach(([rid, bus, route, dep, ret]) => trips.push({ date: iso, round_id: rid, bus_id: bus, route_id: route, departure_time: dep, return_time: ret, recorded_by: "DEMO" }));
     save("giuCountsV2", counts); save("giuTripsV2", trips); renderCounts(); renderTrips();
     flash("c_msg", "Example data added (recorded by DEMO). Delete it before collecting real data.", "ok");
   });
@@ -478,7 +473,7 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
   $("tripForm").addEventListener("submit", e => {
     e.preventDefault();
     const rec = { date: $("t_date").value, round_id: $("t_round").value, bus_id: $("t_bus").value, route_id: $("t_route").value,
-      departure_time: $("t_dep").value, return_time: $("t_ret").value, recorded_by: $("t_by").value.trim(), notes: $("t_notes").value.trim() };
+      departure_time: $("t_dep").value, return_time: $("t_ret").value, recorded_by: $("t_by").value.trim() };
     if (toMin(rec.return_time) <= toMin(rec.departure_time)) { flash("t_msg", "Return time must be after departure time.", "warn"); return; }
     trips.push(rec); save("giuTripsV2", trips); flash("t_msg", "Trip saved.", "ok"); renderTrips();
   });
@@ -517,7 +512,7 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
   }
   $("t_export").addEventListener("click", () => {
     if (!trips.length) { flash("t_msg", "No trips to export yet.", "warn"); return; }
-    download("trip_log.csv", ["date","round_id","bus_id","route_id","departure_time","return_time","recorded_by","notes"], trips);
+    download("trip_log.csv", ["date","round_id","bus_id","route_id","departure_time","return_time","recorded_by"], trips);
   });
 
   // ---------- 3. recommendations ----------
