@@ -19,7 +19,9 @@
   .brand svg { flex:none; }
   .brand h1 { margin:0; font-size:22px; font-weight:600; }
   .brand p { margin:3px 0 0; color:#c9d6e8; font-size:13px; }
-  .badge { margin-left:auto; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); padding:4px 10px; border-radius:999px; font-size:12px; color:#dfe8f5; white-space:nowrap; }
+  .lang { background:#fff; color:var(--navy); border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; }
+  .lang:hover { background:var(--blue-soft); }
+  .badge { margin-inline-start:auto; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); padding:4px 10px; border-radius:999px; font-size:12px; color:#dfe8f5; white-space:nowrap; }
   nav.tabs { display:flex; gap:4px; margin-top:16px; }
   .tab { background:transparent; color:#c9d6e8; border:none; padding:11px 18px; font-size:15px; cursor:pointer; border-radius:8px 8px 0 0; font-family:inherit; }
   .tab:hover { color:#fff; background:rgba(255,255,255,.08); }
@@ -53,7 +55,7 @@
   .note { font-size:12px; color:var(--muted); }
   .missing { margin-top:10px; font-size:12px; color:var(--amber); background:var(--amber-soft); border-radius:8px; padding:8px 10px; display:none; }
   table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { text-align:left; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; border-bottom:2px solid var(--line); padding:8px 8px; }
+  th { text-align:start; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; border-bottom:2px solid var(--line); padding:8px 8px; }
   td { border-bottom:1px solid var(--line); padding:8px 8px; }
   tr:hover td { background:#f8fafc; }
   .table-wrap { overflow-x:auto; }
@@ -66,9 +68,9 @@
   .chart-title { font-weight:600; font-size:13px; margin:16px 0 6px; }
   .hbar { display:grid; grid-template-columns: 132px 1fr 34px; align-items:center; gap:8px; margin:5px 0; font-size:12px; }
   .hbar .track { position:relative; height:12px; background:var(--track); border-radius:4px; }
-  .hbar .fill { position:absolute; left:0; top:0; bottom:0; background:var(--series); border-radius:0 4px 4px 0; }
-  .hbar .ref { position:absolute; top:-3px; bottom:-3px; border-left:2px dashed var(--muted); }
-  .hbar .val { text-align:right; font-weight:600; }
+  .hbar .fill { position:absolute; inset-inline-start:0; top:0; bottom:0; background:var(--series); border-radius:0 4px 4px 0; }
+  .hbar .ref { position:absolute; top:-3px; bottom:-3px; border-inline-start:2px dashed var(--muted); }
+  .hbar .val { text-align:end; font-weight:600; }
   /* recommendations */
   .source { display:flex; gap:12px; align-items:center; flex-wrap:wrap; background:var(--blue-soft); border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:13px; color:var(--navy); }
   .source .spacer { flex:1; }
@@ -91,9 +93,9 @@
   .route .name { font-weight:600; }
   .route .dests { font-size:12px; color:var(--muted); }
   .buses { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .buses .n { font-weight:700; color:var(--navy); margin-left:4px; }
+  .buses .n { font-weight:700; color:var(--navy); margin-inline-start:4px; }
   .seats .track { height:12px; background:var(--track); border-radius:4px; position:relative; }
-  .seats .fill { position:absolute; left:0; top:0; bottom:0; background:var(--series); border-radius:0 4px 4px 0; }
+  .seats .fill { position:absolute; inset-inline-start:0; top:0; bottom:0; background:var(--series); border-radius:0 4px 4px 0; }
   .seats .cap { font-size:12px; color:var(--muted); margin-top:4px; }
   details { margin-top:6px; }
   summary { cursor:pointer; color:var(--blue); font-weight:600; font-size:13px; }
@@ -118,6 +120,7 @@
         <p>Record passengers and bus trips, and see how many buses each morning round needs.</p>
       </div>
       <span class="badge">Prototype · Bachelor thesis 2026</span>
+      <button class="lang" id="lang_btn" type="button">العربية</button>
     </div>
     <nav class="tabs">
       <button class="tab active" data-tab="counts">1. Passenger counts</button>
@@ -144,8 +147,8 @@
           <div class="row">
             <div class="field"><label>Destination</label>
               <select id="c_dest">
-                <option>Fifth Settlement</option><option>North 90</option><option>Rehab Gate 1</option>
-                <option>Rehab Gate 20</option><option>Third Settlement</option><option>First Settlement</option>
+                <option value="Fifth Settlement">Fifth Settlement</option><option value="North 90">North 90</option><option value="Rehab Gate 1">Rehab Gate 1</option>
+                <option value="Rehab Gate 20">Rehab Gate 20</option><option value="Third Settlement">Third Settlement</option><option value="First Settlement">First Settlement</option>
               </select></div>
             <div class="field"><label>Passengers boarded <span class="hint">(all buses to this destination)</span></label>
               <input type="number" id="c_pax" min="0" step="1" required></div>
@@ -200,7 +203,7 @@
           </div>
           <div class="row">
             <div class="field"><label>Bus</label>
-              <select id="t_bus"><option>Bus1</option><option>Bus2</option><option>Bus3</option><option>Bus4</option><option>Bus5</option><option>Bus6</option></select></div>
+              <select id="t_bus"><option value="Bus1">Bus1</option><option value="Bus2">Bus2</option><option value="Bus3">Bus3</option><option value="Bus4">Bus4</option><option value="Bus5">Bus5</option><option value="Bus6">Bus6</option></select></div>
             <div class="field"><label>Route</label>
               <select id="t_route">
                 <option value="RA">RA - Fifth Settlement + North 90</option>
@@ -360,7 +363,7 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
       const r = el("div", "hbar"); r.title = it.label + ": " + it.value;
       r.appendChild(el("div", "", it.label));
       const tr = el("div", "track"); const f = el("div", "fill"); f.style.width = Math.min(100, it.value / max * 100) + "%"; tr.appendChild(f);
-      if (refValue) { const rf = el("div", "ref"); rf.style.left = Math.min(100, refValue / max * 100) + "%"; rf.title = refTitle; tr.appendChild(rf); }
+      if (refValue) { const rf = el("div", "ref"); rf.style.insetInlineStart = Math.min(100, refValue / max * 100) + "%"; rf.title = refTitle; tr.appendChild(rf); }
       r.appendChild(tr); r.appendChild(el("div", "val", it.value)); container.appendChild(r);
     });
   }
@@ -409,7 +412,8 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
     if (!sorted.length) { const tr = el("tr"); const td = cell(tr, "No passenger counts recorded yet."); td.colSpan = 8; td.className = "empty"; tb.appendChild(tr); }
     sorted.forEach(r => {
       const tr = document.createElement("tr");
-      [r.date, r.day_type, r.round_id, r.destination, r.passengers, r.daily_users, r.recorded_by].forEach(v => cell(tr, v));
+      [r.date, r.day_type, r.round_id, r.destination, r.passengers, r.daily_users].forEach(v => cell(tr, v));
+      cell(tr, r.recorded_by).className = "raw";
       const btn = el("button", "btn del", "Delete");
       btn.onclick = () => { counts = counts.filter(x => x !== r); save("giuCountsV2", counts); renderCounts(); };
       tr.appendChild(document.createElement("td")).appendChild(btn); tb.appendChild(tr);
@@ -464,7 +468,7 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
   });
   $("clear_btn").addEventListener("click", () => {
     if (!counts.length && !trips.length) { flash("c_msg", "There are no records to clear.", "warn"); return; }
-    if (!window.confirm("Delete ALL passenger counts and trips saved in this browser? Export them first if you need them.")) return;
+    if (!window.confirm(tr("Delete ALL passenger counts and trips saved in this browser? Export them first if you need them."))) return;
     counts = []; trips = []; save("giuCountsV2", counts); save("giuTripsV2", trips); renderCounts(); renderTrips();
     flash("c_msg", "All records were cleared.", "ok");
   });
@@ -489,7 +493,7 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
       if (r.round_id === "R1") { const ok = toMin(r.return_time) <= TURNAROUND_DEADLINE; td.appendChild(el("span", "pill " + (ok ? "yes" : "no"), ok ? "Yes" : "No")); }
       else td.textContent = "-";
       tr.appendChild(td);
-      cell(tr, r.recorded_by);
+      cell(tr, r.recorded_by).className = "raw";
       const btn = el("button", "btn del", "Delete");
       btn.onclick = () => { trips = trips.filter(x => x !== r); save("giuTripsV2", trips); renderTrips(); };
       tr.appendChild(document.createElement("td")).appendChild(btn); tb.appendChild(tr);
@@ -614,8 +618,145 @@ S5,174,P6,Third Settlement dominant (50%),18,18,17,17,87,17,1,1,2,1,4,5,5,yes,37
       : "Planned for a busy day: the 85th percentile of " + (r.days_observed || "the") + " recorded days. Costs exclude driver salaries.";
   }
 
+
+  // ---------- language: English / Arabic ----------
+  // Only the text on the screen is translated. Saved records and exported CSV files stay in English,
+  // because allocate.py reads the English names.
+  const AR = {
+    "GIU Shuttle Bus Planning Dashboard": "لوحة تخطيط أتوبيسات الجامعة الألمانية الدولية",
+    "Record passengers and bus trips, and see how many buses each morning round needs.": "سجّل أعداد الركاب ورحلات الأتوبيسات، واعرف عدد الأتوبيسات المطلوبة لكل دورة صباحية.",
+    "Prototype · Bachelor thesis 2026": "نموذج أولي · مشروع تخرج 2026",
+    "1. Passenger counts": "1. أعداد الركاب", "2. Bus trip log": "2. سجل الرحلات", "3. Recommendations": "3. التوصيات",
+    "Record passengers": "تسجيل الركاب",
+    "One entry per destination and round. Destinations with no passengers are recorded as 0.": "تسجيل واحد لكل منطقة في كل دورة. المنطقة التي ليس بها ركاب تُسجَّل 0.",
+    "Date": "التاريخ", "Departure round": "دورة التحرك", "Round": "الدورة", "Destination": "المنطقة",
+    "R1 - 06:50": "الدورة الأولى - 06:50", "R2 - 08:50": "الدورة الثانية - 08:50", "R1": "الأولى", "R2": "الثانية",
+    "Fifth Settlement": "التجمع الخامس", "North 90": "التسعين الشمالي", "Rehab Gate 1": "الرحاب بوابة 1",
+    "Rehab Gate 20": "الرحاب بوابة 20", "Third Settlement": "التجمع الثالث", "First Settlement": "التجمع الأول",
+    "Passengers boarded": "عدد الركاب", "(all buses to this destination)": "(في كل أتوبيسات هذه المنطقة)",
+    "Daily users": "المستخدمون يوميًا", "(optional)": "(اختياري)", "Recorded by": "اسم المسجِّل", "Name or initials": "الاسم أو الحروف الأولى",
+    "Save passenger count": "حفظ عدد الركاب", "Data quality": "اكتمال البيانات",
+    "Checks that every round has all six destinations.": "يتأكد من تسجيل المناطق الست في كل دورة.",
+    "Records": "عدد التسجيلات", "Days covered": "عدد الأيام", "Rounds recorded": "الدورات المسجلة", "Rounds missing a destination": "دورات تنقصها منطقة",
+    "Latest recorded round": "آخر دورة مسجلة", "No records yet.": "لا توجد تسجيلات بعد.",
+    "No records yet. Save a passenger count, or click \"Fill with example data\".": "لا توجد تسجيلات بعد. احفظ عدد الركاب، أو اضغط «إضافة بيانات تجريبية».",
+    "Recorded counts": "الأعداد المسجلة", "Day type": "نوع اليوم", "Passengers": "الركاب", "By": "المسجِّل", "Delete": "حذف",
+    "typical": "عادي", "low": "هادئ", "no service": "لا توجد خدمة",
+    "Export passenger counts (collected_counts.csv)": "تصدير أعداد الركاب (collected_counts.csv)",
+    "Save the file into the project's": "احفظ الملف في مجلد", "data": "data", "folder.": "الخاص بالمشروع.",
+    "Fill with example data": "إضافة بيانات تجريبية", "Clear all records": "مسح كل التسجيلات",
+    "No passenger counts recorded yet.": "لم يتم تسجيل أعداد ركاب بعد.",
+    "Friday is not an operating day - please check the date.": "الجمعة ليس يوم عمل، من فضلك راجع التاريخ.",
+    "More than 150 passengers to one destination - please check the number.": "أكثر من 150 راكبًا لمنطقة واحدة، من فضلك راجع العدد.",
+    "A record for this date, round and destination already existed - it was updated.": "كان هناك تسجيل لنفس التاريخ والدورة والمنطقة، وتم تحديثه.",
+    "Passenger count saved.": "تم حفظ عدد الركاب.", "No records to export yet.": "لا توجد تسجيلات للتصدير بعد.",
+    "Example data added (recorded by DEMO). Delete it before collecting real data.": "تمت إضافة بيانات تجريبية باسم DEMO. احذفها قبل تسجيل بيانات حقيقية.",
+    "There are no records to clear.": "لا توجد تسجيلات لمسحها.", "All records were cleared.": "تم مسح كل التسجيلات.",
+    "Delete ALL passenger counts and trips saved in this browser? Export them first if you need them.": "هل تريد حذف كل أعداد الركاب والرحلات المحفوظة في هذا المتصفح؟ صدّرها أولًا إذا كنت تحتاج إليها.",
+    "Log a bus trip": "تسجيل رحلة أتوبيس",
+    "Used to check the round-trip time and whether a bus that leaves at 06:50 is back in time for the 08:50 round.": "لمعرفة مدة الرحلة ذهابًا وعودة، وهل يرجع أتوبيس 06:50 في الوقت المناسب لدورة 08:50.",
+    "Bus": "الأتوبيس", "Route": "الخط",
+    "RA - Fifth Settlement + North 90": "RA - التجمع الخامس + التسعين الشمالي", "RB - Rehab Gate 1 + Rehab Gate 20": "RB - الرحاب بوابة 1 + بوابة 20",
+    "RC - Third Settlement": "RC - التجمع الثالث", "RD - First Settlement": "RD - التجمع الأول",
+    "RA · Fifth + North 90": "الخامس + التسعين", "RB · Rehab 1 + 20": "الرحاب 1 + 20", "RC · Third Settl.": "التجمع الثالث", "RD · First Settl.": "التجمع الأول",
+    "Actual departure time": "وقت التحرك الفعلي", "Actual return time": "وقت الرجوع الفعلي", "(back at the start point)": "(عند نقطة البداية)", "Save trip": "حفظ الرحلة",
+    "Trip summary": "ملخص الرحلات",
+    "A bus must be back by 08:35 to leave again at 08:50 (assumed 15-minute turnaround).": "يجب أن يرجع الأتوبيس قبل 08:35 ليتحرك مرة أخرى في 08:50 (بافتراض 15 دقيقة للتجهيز).",
+    "Average round trip per route (minutes)": "متوسط مدة الرحلة لكل خط (بالدقائق)", "No trips yet.": "لا توجد رحلات بعد.",
+    "Dashed line = 70 minutes, the average round trip confirmed by the transport office.": "الخط المتقطع = 70 دقيقة، وهو متوسط الرحلة الذي أكده مكتب النقل.",
+    "Logged trips": "الرحلات المسجلة", "Departure": "التحرك", "Return": "الرجوع", "Round trip (min)": "مدة الرحلة (دقيقة)", "Back by 08:35?": "رجع قبل 08:35؟",
+    "Yes": "نعم", "No": "لا", "Export trip log (trip_log.csv)": "تصدير سجل الرحلات (trip_log.csv)",
+    "08:35 = 08:50 departure minus the assumed 15-minute turnaround (TURNAROUND_MINUTES in allocate.py).": "وقت 08:35 هو موعد تحرك 08:50 ناقص 15 دقيقة مفترضة للتجهيز.",
+    "No trips logged yet.": "لم يتم تسجيل رحلات بعد.", "Return time must be after departure time.": "وقت الرجوع يجب أن يكون بعد وقت التحرك.",
+    "Trip saved.": "تم حفظ الرحلة.", "No trips to export yet.": "لا توجد رحلات للتصدير بعد.",
+    "Trips logged": "الرحلات المسجلة", "Average round trip (min)": "متوسط الرحلة (دقيقة)", "06:50 buses back by 08:35": "أتوبيسات 06:50 التي رجعت قبل 08:35", "Buses back too late": "أتوبيسات رجعت متأخرة",
+    "Load allocation_results.csv": "تحميل allocation_results.csv", "Passengers per round": "عدد الركاب في الدورة",
+    "How passengers are spread across the areas": "توزيع الركاب على المناطق",
+    "Buses per route group (one round)": "الأتوبيسات لكل مجموعة مناطق (دورة واحدة)",
+    "Areas that can share a bus form one route group. Each bus has 50 seats.": "المناطق التي يمكن أن تشترك في أتوبيس تكوّن مجموعة واحدة. كل أتوبيس به 50 مقعدًا.",
+    "How is this calculated?": "كيف يتم الحساب؟",
+    "Records are saved in this browser on this computer only. Export them regularly and keep the files in the project's data folder.": "التسجيلات محفوظة في هذا المتصفح على هذا الكمبيوتر فقط. صدّرها بانتظام واحفظ الملفات في مجلد data الخاص بالمشروع.",
+    "Showing:": "المعروض الآن:", "latest model results (allocation_results.csv)": "أحدث نتائج النموذج (allocation_results.csv)",
+    "(simulated scenarios). After running allocate.py again, load the new file here.": "(سيناريوهات محاكاة). بعد تشغيل allocate.py مرة أخرى، حمّل الملف الجديد هنا.",
+    "(planned from the passenger counts recorded in the dashboard).": "(محسوبة من أعداد الركاب المسجلة هنا).",
+    "The file has no rows. Please load allocation_results.csv or observed_results.csv.": "الملف فارغ. من فضلك حمّل allocation_results.csv أو observed_results.csv.",
+    "This file is not a result file of allocate.py.": "هذا الملف ليس من ملفات نتائج allocate.py.",
+    "low-demand day": "يوم هادئ", "typical day": "يوم عادي", "typical day -20%": "يوم عادي أقل 20%", "typical day +20%": "يوم عادي أكثر 20%", "scenario": "سيناريو",
+    "Uniform split": "توزيع متساوٍ", "Pair-heavy (compatible pairs carry 70%)": "معظم الركاب في المناطق المشتركة (70%)", "Singleton-heavy (Third + First carry 60%)": "معظم الركاب في التجمع الثالث والأول (60%)",
+    "Fifth Settlement dominant (50%)": "نصف الركاب في التجمع الخامس (50%)", "Rehab dominant (Rehab gates carry 50%)": "نصف الركاب في الرحاب (50%)", "Third Settlement dominant (50%)": "نصف الركاب في التجمع الثالث (50%)",
+    "Low-demand day (Sat, Thu)": "يوم هادئ (السبت والخميس)", "Typical day (Sun-Wed)": "يوم عادي (من الأحد إلى الأربعاء)",
+    "No result for this combination.": "لا توجد نتيجة لهذا الاختيار.",
+    "Daily saving": "التوفير اليومي", "Fleet check": "هل الأتوبيسات كافية؟", "Enough": "كافية", "Not enough": "غير كافية",
+    "Today's method (1 bus per area)": "الطريقة الحالية (أتوبيس لكل منطقة)", "Everyone seated": "الكل له مقعد", "The model seats everyone": "النموذج يوفر مقعدًا للجميع",
+    "no bus needed": "لا يحتاج أتوبيسًا",
+    "The split of passengers across the areas is simulated until real counts have been collected. The results show how the model behaves; they are not yet a validated plan. Costs exclude driver salaries.": "توزيع الركاب على المناطق محاكاة إلى أن تُجمع أعداد حقيقية. النتائج توضح طريقة عمل النموذج وليست خطة معتمدة بعد. التكلفة لا تشمل مرتبات السائقين."
+  };
+  const ltr = s => "\u2066" + s + "\u2069";   // keeps dates and sums readable inside Arabic text
+  const busWord = n => n === 1 ? "أتوبيس واحد" : n === 2 ? "أتوبيسان" : n >= 3 && n <= 10 ? n + " أتوبيسات" : n + " أتوبيس";
+  const AR_RULES = [
+    [/^Day type: (.+)$/, m => "نوع اليوم: " + tr(m[1])],
+    [/^Latest recorded round: (\S+), (\S+)$/, m => "آخر دورة مسجلة: " + ltr(m[1]) + "، " + m[2]],
+    [/^Total (\d+) passengers\. Dashed line.*$/, m => "الإجمالي " + m[1] + " راكب. الخط المتقطع = 50 مقعدًا، سعة أتوبيس واحد."],
+    [/^Incomplete rounds: (.+)\. Destinations with no passengers should be recorded as 0\.$/, m => "دورات غير مكتملة: " +
+      m[1].split("; ").map(x => x.replace(/^(\S+) (R\d) \(missing (.+)\)$/, (_, d, r, l) => ltr(d) + " " + tr(r) + " (ينقص: " + l.split(", ").map(tr).join("، ") + ")")).join("؛ ") + ". المنطقة التي ليس بها ركاب تُسجَّل 0."],
+    [/^Bus(\d)$/, m => "أتوبيس " + m[1]],
+    [/^(\d+) of (\d+)$/, m => m[1] + " من " + m[2]],
+    [/^(\d+) passengers - (.+) \((\w+)\)$/, m => m[1] + " راكب - " + tr(m[2])],
+    [/^(P\d+) - (.+)$/, m => m[1] + " - " + tr(m[2])],
+    [/^(\d+) bus(?:es)?$/, m => busWord(Number(m[1]))],
+    [/^Recommended per round for (\d+) passengers$/, m => "العدد المقترح لكل دورة لعدد " + m[1] + " راكب"],
+    [/^(\d+) fewer than today \((\d+) buses\)$/, m => "أقل من اليوم بـ " + busWord(Number(m[1])) + " (اليوم " + m[2] + ")"],
+    [/^Same as today \((\d+) buses\)$/, m => "نفس عدد اليوم (" + busWord(Number(m[1])) + ")"],
+    [/^More than today \((\d+) buses\)$/, m => "أكثر من اليوم (" + busWord(Number(m[1])) + ")"],
+    [/^EGP ([\d,]+)$/, m => m[1] + " جنيه"],
+    [/^Model: EGP ([\d,-]+) vs today: EGP ([\d,]+) per day$/, m => "النموذج: " + m[1] + " جنيه، اليوم: " + m[2] + " جنيه في اليوم"],
+    [/^(\d+) of (\d+) buses needed for both rounds$/, m => "مطلوب " + m[1] + " من " + m[2] + " أتوبيسات للدورتين"],
+    [/^(\d+) without a seat$/, m => m[1] + " بدون مقعد"],
+    [/^but uses (\d+) buses$/, m => "لكن تستخدم " + busWord(Number(m[1]))],
+    [/^(R[A-D]) · (.+)$/, m => m[1] + " · " + m[2].split(" + ").map(tr).join(" + ")],
+    [/^(.+: \d+)  →  (\d+) passengers$/, m => m[1].split(" · ").map(x => { const [d, n] = x.split(": "); return tr(d) + ": " + n; }).join(" · ") + " = " + m[2] + " راكب"],
+    [/^(\d+) of (\d+) seats used$/, m => m[1] + " من " + m[2] + " مقعد"],
+    [/^(\d+) passengers on (\d+) seats$/, m => m[1] + " راكب على " + m[2] + " مقعد"],
+    [/^Passengers of areas that can share.*For example, (.+?) \((\d+)\) \+ (.+?) \((\d+)\) = (\d+) passengers; .*? = ([\d.]+), rounded up = (\d+) bus.*? gives (\d+) buses per round.*?ignored, (\d+) ÷ 50 would suggest only (\d+) buses/, m =>
+      "يُجمع ركاب المناطق التي يمكن أن تشترك في أتوبيس، ثم يُقسم العدد على 50 مقعدًا ويُقرَّب إلى أعلى. مثال: " + tr(m[1]) + " (" + m[2] + ") + " + tr(m[3]) + " (" + m[4] + ") = " + m[5] + " راكب، و"
+      + ltr(m[5] + " ÷ 50 = " + m[6]) + "، وبالتقريب إلى أعلى: " + busWord(Number(m[7])) + ". وبجمع كل المجموعات يكون المطلوب " + busWord(Number(m[8])) + " لكل دورة. لو تجاهلنا المناطق، فإن "
+      + ltr(m[9] + " ÷ 50") + " يعطي " + busWord(Number(m[10])) + " فقط، لكن هذا غير ممكن لأن بعض المناطق لا يمكن أن تشترك في أتوبيس. ويمكن لنفس الأتوبيسات أن تعمل في الدورتين، لأن الرحلة (حوالي 70 دقيقة) مع 15 دقيقة تجهيز أقل من 120 دقيقة بين 06:50 و08:50."],
+    [/^Planned for a busy day: the 85th percentile of (.+) recorded days\. .*$/, m => "محسوبة ليوم مزدحم (المئين 85) من الأيام المسجلة وعددها " + m[1] + ". التكلفة لا تشمل مرتبات السائقين."]
+  ];
+  let lang = "en"; try { lang = localStorage.getItem("giuLang") === "ar" ? "ar" : "en"; } catch (e) { /* default */ }
+  function tr(s) {
+    if (lang !== "ar") return s;
+    if (Object.prototype.hasOwnProperty.call(AR, s)) return AR[s];
+    for (const [re, f] of AR_RULES) { const m = s.match(re); if (m) return f(m); }
+    return s;
+  }
+  const original = new WeakMap();   // English text of every translated text node
+  function translateNode(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = root.nodeType === 3 ? [root] : [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n => {
+      if (n.parentElement && n.parentElement.closest("script, style, #lang_btn, .raw")) return;
+      if (!original.has(n)) original.set(n, n.nodeValue);
+      const en = original.get(n), core = en.trim(); if (!core) return;
+      const out = en.replace(core, () => tr(core)); if (n.nodeValue !== out) n.nodeValue = out;
+    });
+  }
+  function applyLang() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    $("lang_btn").textContent = lang === "ar" ? "English" : "العربية";
+    $("lang_btn").lang = lang === "ar" ? "en" : "ar";
+    document.querySelectorAll("[placeholder]").forEach(i => { i.dataset.en = i.dataset.en || i.placeholder; i.placeholder = tr(i.dataset.en); });
+    translateNode(document.body);
+  }
+  $("lang_btn").addEventListener("click", () => {
+    lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("giuLang", lang); } catch (e) { /* not saved */ }
+    applyLang();
+  });
+  new MutationObserver(ms => { if (lang === "ar") ms.forEach(m => m.addedNodes.forEach(translateNode)); }).observe(document.body, { childList: true, subtree: true });
+
   renderCounts(); renderTrips();
   setResults(parseCSV(DEFAULT_RESULTS_CSV), "latest model results (allocation_results.csv)");
+  applyLang();
 </script>
 </body>
 </html>
